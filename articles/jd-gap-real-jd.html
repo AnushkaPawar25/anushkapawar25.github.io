@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="四批公开真实 JD、321 项人工标注：先盲标再修解析器，保留失败记录；讲清 6 类真实 JD 边界、词典闭集口径与剩余差异。">
+<title>从 10 份到 32 份真实 JD：jd-gap 盲标评测、6 类修复与 98.4% F1 是怎么来的 · 石远翔</title>
+<style>
+:root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 8% 0%,rgba(15,118,110,.08),transparent 30rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(246,243,235,.86);border-bottom:1px solid rgba(222,216,201,.85)}
+.topbar-inner{width:min(1080px,calc(100% - 40px));margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--hero);color:#f7f2e7;font-family:var(--mono);font-size:12px;font-weight:700}
+.nav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav .cta{color:#fffdf8;background:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+.nav .cta:hover{background:var(--accent);color:#fff}
+main{width:min(820px,calc(100% - 36px));margin:0 auto;padding:30px 0 60px}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.crumb:hover{color:var(--ink);text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:#0c5f57;font-family:var(--mono);font-size:10.5px}
+article h1{font-size:clamp(27px,4.5vw,40px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+article h2{font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.03em;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+article h3{font-size:18px;line-height:1.4;margin:26px 0 8px;letter-spacing:-.015em}
+article h4{font-size:16px;margin:20px 0 6px}
+article p{margin:0 0 14px;color:#2e3f37;font-size:15px}
+article strong{color:var(--ink)}
+article ul,article ol{margin:0 0 16px;padding-left:22px;color:#2e3f37;font-size:15px}
+article li{margin:0 0 6px}
+article hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+article blockquote{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--warm);border-radius:0 12px 12px 0;background:#fbf5ea}
+article blockquote p{margin:0;color:#62401f;font-size:13.5px;line-height:1.8}
+code{font-family:var(--mono);font-size:.88em;background:#f0ece2;padding:2px 5px;border-radius:5px;color:#24453a}
+pre{margin:0 0 18px;padding:15px 16px;border-radius:14px;background:#10241d;color:#d8e7de;overflow-x:auto;border:1px solid #1f3b31;box-shadow:0 10px 28px rgba(16,36,29,.08)}
+pre code{background:transparent;padding:0;border-radius:0;color:inherit;font-size:12.5px;line-height:1.75;white-space:pre}
+.table-wrap{margin:0 0 18px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:#f2eee4;color:#33453d;font-weight:750;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #ebe5d8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbf9f2}
+.footer{margin-top:42px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.back-home{display:inline-flex;margin-top:24px;padding:9px 15px;border-radius:999px;background:var(--ink);color:#f7f2e7;font-weight:700;font-size:13px}
+.back-home:hover{background:var(--accent);text-decoration:none}
+.card{display:block;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);margin-bottom:14px;color:var(--ink);box-shadow:0 8px 26px rgba(20,35,29,.035)}
+.card:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px);transition:transform .15s ease,border-color .15s ease}
+.card h2{margin:0 0 6px;font-size:21px;line-height:1.35;letter-spacing:-.025em;border:0;padding:0}
+.card p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.card .meta{margin-bottom:12px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 26px;max-width:44rem}
+@media(max-width:680px){
+  .topbar-inner{width:calc(100% - 28px)}
+  .nav a:not(.cta){display:none}
+  main{width:calc(100% - 28px);padding-top:22px}
+  article p,article ul,article ol{font-size:14.5px}
+  table{min-width:480px}
+  pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">SYX</span><span>石远翔</span></a>
+    <nav class="nav" aria-label="导航">
+      <a href="../index.html#projects">项目</a>
+      <a href="index.html">写作</a>
+      <a href="../index.html#contact">联系</a>
+      <a class="cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <a class="crumb" href="index.html">← 全部技术文章</a>
+  <div class="meta">2026-12-24 · 17 分钟阅读 <span class="tag">信息抽取</span><span class="tag">规则系统</span><span class="tag">盲标评测</span><span class="tag">jd-gap</span></div>
+  <article>
+<h1>从 10 份到 32 份真实 JD：jd-gap 盲标评测、6 类修复与 98.4% F1 是怎么来的</h1>
+<p>这是 <code>jd-gap</code> 项目的一次真实 JD 校准记录。</p>
+<p><code>jd-gap</code> 是一个零第三方依赖的 Python 小工具：输入简历文本和岗位 JD，输出必须技能覆盖率、缺失技能、可迁移提示与学习清单。真实 JD 评测从首批 10 份逐步扩到 <strong>32 份公开真实 JD（321 项词典内人工标注技能、22 个技能组）</strong>；每批新增先按闭集盲标、再修解析器，并保留盲标失败记录，不回头改标注。</p>
+<p><strong>当前结论（v0.13.1）</strong>：全量 32 份<strong>盲标</strong> P 98.4% / R 98.1% / F1 98.3%、技能组 21/22；v0.10–v0.13.1 修复后在同一批 32 份上<strong>复测（非盲标）</strong> P 98.8% / R 99.1% / F1 98.9%、技能组 22/22（第三批 6 份 98.0% / 100.0% / 99.0%、2/3）。同一份投递版简历在 32 份 JD 上必须技能覆盖 <strong>40.0%–100.0%（22/32 ≥ 80%）</strong>，合并学习清单 15 项。补进简历字面词「向量检索」前是 30.0%–100.0%（19/32 ≥ 80%）、学习清单 16 项——这只改了一个<strong>已有真实经历的关键词表述</strong>，没有新增任何经历。</p>
+<p><strong>扩样时间线</strong>：</p>
+<ul><li><strong>首批 A–J 10 份</strong>（2026-12-23）：116 项技能 + 11 个技能组；修完 6 类问题后 P 99.1% / R 100% / F1 99.6%、组 11/11。</li><li><strong>第二批 K–T 10 份</strong>：新增 87 项技能 + 4 个技能组，新 10 份盲标 P/R/F1 均 85.1%、组 1/4；全量 20 份盲标 93.1% / 93.6% / 93.4%、组 12/15。首批 99.1% 被证明是小样本结果。</li><li><strong>第三批 U–Z 6 份</strong>：新增 70 项技能 + 4 个技能组，新 6 份盲标 94.3% / 100% / 97.1%、组 4/4；全量 26 份盲标 97.8%、组 19/19。</li><li><strong>第四批 AA–AF 6 份</strong>：新增 48 项技能 + 3 个技能组，新 6 份盲标 95.7% / 93.8% / 94.7%、组 2/3（另 1 个多建组）；全量 32 份盲标 98.4% / 98.1% / 98.3%、组 21/22。</li><li><strong>v0.10–v0.13.1 修复后同集复测（非盲标）</strong>：全量 32 份 98.8% / 99.1% / 98.9%、组 22/22；仍保留 V 口径、O 加分论文、F 团队名「算法」、AB 的 NLP 语义误报 1 个。</li></ul>
+<blockquote><p>说明：下文保留首批 10 份校准的完整过程与原始判断，方便看评测如何一轮轮暴露问题；当前数字与边界以本节和 <code>jd-gap/docs/VALIDATION.md</code> 为准。盲标是当时未见样本的首次评测，修复后的同集复测不是独立留出验证；技能识别是词典闭集口径，不是开放域理解，也不是录用概率。</p></blockquote>
+<hr>
+<h2>1. 为什么还要做真实 JD 校准</h2>
+<p>虚构示例很干净：每条要求一句、技能名标准、没有“团队叫算法”“不要求算法经验”“以下任一经验即可”这种写法。真实 JD 不是这样，常见的情况包括：</p>
+<ul><li>岗位标题单独占一行，例如“大模型算法实习生”，里面就带“大模型”“算法”两个词；</li><li>写“不要求具备模型训练或算法研究经验”，句子里有“算法”，但意思是不要；</li><li>写“与产品、算法及业务团队协作”，“算法”是团队名，不是技能要求；</li><li>写“熟悉 Python，了解 Flask 或 FastAPI”，前面的 Python 不能并进 Flask / FastAPI 的二选一组；</li><li>加分项列 12 条，前面一句“具备以下任一经验即可，不要求全部掌握”；</li><li>“了解 LangChain、LlamaIndex 亦可。有相关项目者优先。”前一句是必须，后一句才是加分。</li></ul>
+<p>如果只看几个 demo，这些边界都碰不到；只有拿真实文本逐项对照，才会知道解析器到底漏了什么、错算了什么。</p>
+<hr>
+<h2>2. 10 份样本和人工标注方法</h2>
+<p>10 份 JD 均来自公开校招 / 实习页面，检索时间为 2026-12-23，保存前去掉公司名、薪资、联系方式等标识信息，只保留岗位方向与任职要求正文。覆盖 AI 应用开发、AI Agent 开发、Agent 平台研发、AI 数据分析、大模型算法实习等方向（样本 A–J）。</p>
+<p>标注文件是 <code>benchmarks/real_jds_ground_truth.json</code>，规则是：</p>
+<ol><li><strong>只标当前词典里已有的技能</strong>：按 <code>jdgap/skills.py</code> 的规范技能名标注，词典外新词不标、也不计漏报；</li><li>每份 JD 分为 <code>must</code>（必须技能）和 <code>bonus</code>（只在加分 / 优先语境出现的技能）；</li><li>额外标出期望的<strong>技能组</strong>：<code>(选项集合, quota, bonus)</code>，例如“Python、Java、Go 中至少一门”“FastAPI 或 Flask”“Docker、Agent、开源贡献任一加分”；</li><li>每份附 <code>notes</code>，记录有争议的句子和判断理由，方便复查。</li></ol>
+<p>最终标注量：<strong>116 项技能（必须 86 + 加分 30）+ 11 个技能组</strong>。</p>
+<p>评测脚本是 <code>benchmarks/eval_real_jds.py</code>，口径：</p>
+<ul><li>把解析结果里的必须技能与标注 <code>must</code> 对齐，算必须 / 加分的 Precision、Recall、F1；</li><li>技能组只按 <code>(选项集合, quota, 是否加分)</code> 精确匹配，选项少一个、配额错、必须/加分归类错都算不一致；</li><li>输出逐份 JD 的误报、漏报，支持 <code>--json</code>。</li></ul>
+<hr>
+<h2>3. 评测结果</h2>
+<p>标注、修完解析问题后，最终结果：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指标</th><th style="text-align:right">数值</th></tr></thead><tbody><tr><td style="text-align:left">技能识别 Precision</td><td style="text-align:right"><strong>99.1%</strong>（116/117）</td></tr><tr><td style="text-align:left">技能识别 Recall</td><td style="text-align:right"><strong>100.0%</strong>（116/116）</td></tr><tr><td style="text-align:left">技能识别 F1</td><td style="text-align:right"><strong>99.6%</strong></td></tr><tr><td style="text-align:left">TP / FP / FN</td><td style="text-align:right">116 / 1 / 0</td></tr><tr><td style="text-align:left">技能组完全一致</td><td style="text-align:right"><strong>11/11</strong></td></tr></tbody></table></div>
+<p>唯一误报是 F 里的“与产品、算法及业务团队协作”：词表把团队名“算法”识别成技能。这是无语义上下文的字面匹配边界，保留为已知误报，没有为了凑 100% 去写特殊规则。</p>
+<p><strong>怎么理解这个 100% 召回</strong>：它是词典闭集标注，只说明词典里已有的技能都被找到了；LangGraph、MCP、AutoGen、Pandas、Milvus 这些词典外词没有计入，所以不能写成“能识别所有 JD 技能”。</p>
+<hr>
+<h2>4. 评测暴露的 6 类问题与修复</h2>
+<h3>4.1 纯文本首行岗位标题被当成要求</h3>
+<p>有的 JD 第一行只有“大模型算法实习生”，解析器会把“大模型”“算法”算成必须技能。修复：纯文本首行如果是岗位标题就跳过；但像“评分：熟悉 Python 开发”这种带要求内容的首行仍正常处理。</p>
+<h3>4.2 无数字的“A 或 B”没按任一处理</h3>
+<p>v0.8 只识别“至少 N 门 / 种 / 项 / 个”。真实 JD 更常写“熟悉 FastAPI 或 Flask”“Prompt 工程、RAG、Agent、Function Calling 等至少两项”或“任意一种”。修复：新增无数字配额识别（“任一 / 任选其一 / 其中之一 / 任意一种 / 任选一项”按 1 项计），并把“或”两侧都出现词典技能的要求建成 1 选 1 技能组。</p>
+<p>这里有个容易误伤的写法：“熟悉 Python，了解 Flask 或 FastAPI”。按逗号先拆子句，但保留“，或”不拆，避免把前面的 Python 并进 Flask/FastAPI 组；也不会因为“熟悉或了解”这种连接词误拆。</p>
+<h3>4.3 加分项的配额和“以下任一”列表没成组</h3>
+<p>B 里有一句“具备以下任一经验即可，不要求全部掌握：”，下面跟了 15 个选项（Python、SQL、LLM、RAG、Agent、向量检索、Function Calling、Flask、FastAPI、MySQL、PostgreSQL、Docker、Git、Linux、开源贡献）。原来会被拆成 15 个普通加分技能。</p>
+<p>修复：识别加分列表引导句，把后续 bullet 的技能合成一个 <code>quota=1, bonus=True</code> 的加分技能组；加分句里的“A 或 B”也建加分组；同时把加分组选项从普通加分技能里摘出去，避免重复计数。</p>
+<h3>4.4 负向子句里的“算法”被误算成必须技能</h3>
+<p>B 写“本岗位不要求具备模型训练或算法研究经验”，原解析把“算法”算成必须技能，导致简历明明不需要算法却被标缺失。修复：含“不要求 / 无需 / 不需要 / 不必须 / 非必须”的句子，有逗号时按逗号拆、删掉负向子句保留正向要求；无逗号整句丢弃。修复后 B 不再误缺“算法”。</p>
+<h3>4.5 后一句“优先”把前一句必须要求整段降级</h3>
+<p>H 写“了解 LangChain、LlamaIndex 亦可。有相关项目者优先。”原来整句含“优先”就全降为加分，LangChain 被算成加分项。修复：按 <code>；;。</code> 切句，前一句仍按必须要求处理，后一句才是加分。</p>
+<h3>4.6 “Python 优先”和必须技能组重复计加分</h3>
+<p>I 的要求里已经有“Python、Java、Go 中至少一门”，后面又写“Python 优先”。原解析会同时把 Python 放进必须技能组和普通加分技能。修复：加分组选项不再重复进入普通 <code>bonus_skills</code>。</p>
+<p>以上改动都补了单测：最终 <strong>122 个测试 + 18 个 subTest</strong>，<code>jdgap</code> 语句 810 / 分支 258 覆盖 100%，<code>ruff check</code> 与 <code>ruff format --check</code> 全过。</p>
+<hr>
+<h2>5. 同一份简历跑 10 份 JD，能看出什么</h2>
+<p>命令：</p>
+<pre><code class="language-bash">python main.py --jd docs/real_jds --resume ../career/resume-1page.md</code></pre>
+<p>用本人投递版一页简历跑出来的必须技能覆盖：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">JD 方向</th><th style="text-align:right">覆盖（必须）</th><th style="text-align:right">加权覆盖</th><th style="text-align:left">缺失（必须）</th></tr></thead><tbody><tr><td style="text-align:left">J Agent 开发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">92.3%</td><td style="text-align:left">RESTful API</td></tr><tr><td style="text-align:left">A AI 应用开发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">91.7%</td><td style="text-align:left">MySQL</td></tr><tr><td style="text-align:left">C AI 应用研发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">91.7%</td><td style="text-align:left">微服务</td></tr><tr><td style="text-align:left">E 大模型 Agent 业务开发实习</td><td style="text-align:right">87.5%</td><td style="text-align:right">92.3%</td><td style="text-align:left">LangChain</td></tr><tr><td style="text-align:left">B AI 开发实习</td><td style="text-align:right">87.5%</td><td style="text-align:right">94.4%</td><td style="text-align:left">RESTful API</td></tr><tr><td style="text-align:left">G AI 数据分析实习</td><td style="text-align:right">80.0%</td><td style="text-align:right">90.0%</td><td style="text-align:left">向量检索</td></tr><tr><td style="text-align:left">H AI Agent 开发实习</td><td style="text-align:right">71.4%</td><td style="text-align:right">84.6%</td><td style="text-align:left">向量检索、LangChain</td></tr><tr><td style="text-align:left">I AI Agent 平台研发实习</td><td style="text-align:right">66.7%</td><td style="text-align:right">78.6%</td><td style="text-align:left">LangChain、数据结构、算法</td></tr><tr><td style="text-align:left">F AI Agent / 大模型应用开发</td><td style="text-align:right">63.6%</td><td style="text-align:right">73.7%</td><td style="text-align:left">算法、LangChain、向量检索、Docker</td></tr><tr><td style="text-align:left">D 大模型算法实习</td><td style="text-align:right">50.0%</td><td style="text-align:right">41.2%</td><td style="text-align:left">算法、机器学习、深度学习、Transformer</td></tr></tbody></table></div>
+<p>合并学习清单 11 项，最高频的是：</p>
+<ul><li><strong>LangChain 4/10</strong></li><li><strong>向量检索 3/10</strong>（可由 RAG 经验迁移）</li><li><strong>算法 3/10</strong>（其中 F 的“算法”部分是团队名误报）</li><li><strong>RESTful API 2/10</strong></li></ul>
+<p>同一份简历在简历校准前覆盖 50.0%–88.9%（5 份 ≥ 80%）；把 <code>campus-rag --embed</code> 的真实向量检索 A/B 与 <code>booking-system</code> 的 <code>RESTful API</code> 经历补进简历后（不需要改词表或解析器），10 份 JD 必须覆盖变为 <strong>50.0%–100.0%（7 份 ≥ 80%）</strong>，合并学习清单从 11 项降到 9 项，最高频剩下 LangChain 4/10 与算法 3/10。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">JD 方向</th><th style="text-align:right">校准前覆盖</th><th style="text-align:right">校准后覆盖</th><th style="text-align:right">校准后加权</th><th style="text-align:left">校准后缺失（必须）</th></tr></thead><tbody><tr><td style="text-align:left">J Agent 开发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">100.0%</td><td style="text-align:right">100.0%</td><td style="text-align:left">—</td></tr><tr><td style="text-align:left">G AI 数据分析实习</td><td style="text-align:right">80.0%</td><td style="text-align:right">100.0%</td><td style="text-align:right">100.0%</td><td style="text-align:left">—</td></tr><tr><td style="text-align:left">B AI 开发实习</td><td style="text-align:right">87.5%</td><td style="text-align:right">100.0%</td><td style="text-align:right">100.0%</td><td style="text-align:left">—</td></tr><tr><td style="text-align:left">A AI 应用开发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">88.9%</td><td style="text-align:right">91.7%</td><td style="text-align:left">MySQL</td></tr><tr><td style="text-align:left">C AI 应用研发实习</td><td style="text-align:right">88.9%</td><td style="text-align:right">88.9%</td><td style="text-align:right">91.7%</td><td style="text-align:left">微服务</td></tr><tr><td style="text-align:left">E 大模型 Agent 业务开发实习</td><td style="text-align:right">87.5%</td><td style="text-align:right">87.5%</td><td style="text-align:right">92.3%</td><td style="text-align:left">LangChain</td></tr><tr><td style="text-align:left">H AI Agent 开发实习</td><td style="text-align:right">71.4%</td><td style="text-align:right">85.7%</td><td style="text-align:right">92.3%</td><td style="text-align:left">LangChain</td></tr><tr><td style="text-align:left">F AI Agent / 大模型应用开发</td><td style="text-align:right">63.6%</td><td style="text-align:right">72.7%</td><td style="text-align:right">79.0%</td><td style="text-align:left">算法、LangChain、Docker</td></tr><tr><td style="text-align:left">I AI Agent 平台研发实习</td><td style="text-align:right">66.7%</td><td style="text-align:right">66.7%</td><td style="text-align:right">78.6%</td><td style="text-align:left">LangChain、数据结构、算法</td></tr><tr><td style="text-align:left">D 大模型算法实习</td><td style="text-align:right">50.0%</td><td style="text-align:right">50.0%</td><td style="text-align:right">41.2%</td><td style="text-align:left">算法、机器学习、深度学习、Transformer</td></tr></tbody></table></div>
+<p>校准后的学习清单变为 9 项：<strong>LangChain 4/10、算法 3/10</strong>，机器学习 / 深度学习 / 微服务 / Transformer / Docker / MySQL / 数据结构各 1/10。校准的两个点都来自真实实现，不是往简历里堆关键词：</p>
+<ul><li><strong>向量检索</strong>：<code>campus-rag</code> 的 <code>--embed</code> 接 <code>fastembed</code> + <code>BAAI/bge-small-zh-v1.5</code>，但 A/B 只把口语题 MRR@5 从 0.956 提到 0.967（15 题仅 1 题前移），所以简历写清“可选、收益小、默认仍走 LSA”；</li><li><strong>RESTful API</strong>：来自 <code>booking-system</code> 的 Flask REST 路由与在线演示，只写进技能栏，不占 5 个简历项目的位置。</li></ul>
+<p>这份结果对我的实际意义是：AI 应用 / Agent 方向剩下最明显的字面缺口是 LangChain 与算法基础；D 算法岗仍只有 50%，不该用同一份简历硬投。但这些只是<strong>词典字面覆盖率</strong>，不代表项目深度、面试表现或录用概率；加权覆盖率也受程度词和重复提及影响，只能作为排查线索。</p>
+<hr>
+<h2>6. 局限与没做的事</h2>
+<ol><li>首批只有 10 份 JD；后续虽扩到 32 份，但方向仍集中在 AI 应用 / Agent / 数据分析 / 算法实习，样本量仍有限；盲标与同集复测口径见文首；</li><li>标注是词典闭集，词典外新技能未统计，Recall 100% 不能外推成开放域识别率；</li><li>仍有 1 个误报（把“算法团队”当技能）；“RAG、向量检索、Agent 者优先”这类并列加分列表不会合并成组，长距离 / 跨句“或”和复杂否定仍可能误判；</li><li>覆盖率只看字面命中，不判断项目是否真的达到岗位要求；</li><li><code>--explain</code> 当时未接真实模型接口实测，只验证了请求与错误处理（2026-12-24 更新：用 <code>glm-4.5-flash</code> 在 1 个示例上成功实测 1 次，后续重复调用遇读超时与 HTTP 429 限流，失败只提示不影响报告；仍只算草稿，未做质量评测）；</li><li>Web 单页已用 Edge 无头模式完成真实浏览器点测（填充示例、增删 JD、单 JD、多 JD 对比、空表单、AI 解读缺 Key 提示），并附截图，但未覆盖其他浏览器，也没有鉴权，不应直接暴露公网。</li></ol>
+<hr>
+<h2>7. 复现</h2>
+<p>在 <code>jd-gap/</code> 目录：</p>
+<pre><code class="language-bash"># 单元测试 + 100% 语句/分支覆盖
+python -m pytest -q --cov=jdgap --cov-branch --cov-fail-under=100
+
+# 32 份真实 JD 人工标注评测
+python -m benchmarks.eval_real_jds
+python -m benchmarks.eval_real_jds --json
+
+# 用投递版简历跑 32 份 JD
+python main.py --jd docs/real_jds --resume ../career/resume-1page.md
+
+# 本地 Web 单页
+python main.py --web</code></pre>
+<p>仓库地址：</p>
+<ul><li>GitHub：<a href="https://github.com/UwithCf/jd-gap" target="_blank" rel="noopener">https://github.com/UwithCf/jd-gap</a></li><li>Gitee：<a href="https://gitee.com/shi-yuanxiang/jd-gap" target="_blank" rel="noopener">https://gitee.com/shi-yuanxiang/jd-gap</a></li><li>详细验证记录：<code>jd-gap/docs/VALIDATION.md</code></li></ul>
+<hr>
+<h2>一句话总结</h2>
+<p>这次不是把“准确率”刷到 100%，而是用四批 32 份公开真实 JD 和 321 项人工标注，把解析器的 6 类边界问题找出来、修掉并写进测试：<strong>全量盲标 P 98.4% / R 98.1% / F1 98.3%、技能组 21/22；v0.10–v0.13.1 修复后同集复测（非盲标）P 98.8% / R 99.1% / F1 98.9%、技能组 22/22，并保留 4 类剩余差异。</strong> 同一份简历在 32 份 JD 上必须覆盖 40.0%–100.0%（22/32 ≥ 80%）；把已有的 fastembed 向量检索经历写清楚成一个关键词，覆盖率就从 30.0%–100.0%（19/32 ≥ 80%）提上来——这是关键词校准，不是新增经历。</p>
+  </article>
+  <a class="back-home" href="../index.html">← 返回作品集</a>
+  <div class="footer"><span>石远翔 · 求职作品集</span><span>数字均来自公开仓库的测试与评测记录</span></div>
+</main>
+</body>
+</html>

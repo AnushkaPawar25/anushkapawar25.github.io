@@ -548,6 +548,57 @@
       font-size: 12.5px;
     }
 
+    /* ---------- 技术写作 ---------- */
+    .writing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .writing-card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgba(20, 35, 29, .035);
+      transition: border-color .15s ease, transform .15s ease;
+    }
+
+    .writing-card:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+
+    .writing-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .writing-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+      letter-spacing: -.025em;
+    }
+
+    .writing-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .writing-card .more {
+      margin-top: auto;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
     /* ---------- 技能 ---------- */
     .skills {
       display: grid;
@@ -626,6 +677,7 @@
       .hero-grid { grid-template-columns: 1fr; }
       .terminal { max-width: 520px; }
       .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .writing-grid { grid-template-columns: 1fr; }
       .oss { grid-template-columns: 1fr; }
     }
 
@@ -668,6 +720,7 @@
       <nav class="nav" aria-label="页面导航">
         <a href="#projects">项目</a>
         <a href="#oss">开源</a>
+        <a href="articles/index.html">写作</a>
         <a href="#skills">技能</a>
         <a href="#contact">联系</a>
         <a class="nav-cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
@@ -940,6 +993,38 @@ regressed=1  improved=1  <span class="c-amber">exit 1</span>
             <span class="chip">trace assertion</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== 技术写作 ===== -->
+    <section id="writing" aria-labelledby="writing-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">WRITING</p>
+          <h2 id="writing-title">把评测和踩坑写清楚</h2>
+        </div>
+        <p class="section-note">三篇长文：评测怎么设计、数字怎么来、哪里还没验证；只写仓库里能复查的内容。</p>
+      </div>
+
+      <div class="writing-grid">
+        <a class="writing-card" href="articles/rag-eval.html">
+          <div class="writing-meta">2026-12-23 · 约 18 分钟</div>
+          <h3>校园 RAG 实测：0.5B / 1.5B 端侧模型 vs 云端模型，45 题对比与回答后处理</h3>
+          <p>关键词命中、引用有效率、延迟与 429 限流；为什么引用从 18 变 36，但引用有效不等于答对题。</p>
+          <span class="more">阅读全文 →</span>
+        </a>
+        <a class="writing-card" href="articles/jd-gap-real-jd.html">
+          <div class="writing-meta">2026-12-24 · 约 17 分钟</div>
+          <h3>从 10 份到 32 份真实 JD：jd-gap 盲标评测、6 类修复与 98.4% F1 是怎么来的</h3>
+          <p>四批公开真实 JD、321 项人工标注；先盲标再修解析器，保留失败记录，并写清剩余差异。</p>
+          <span class="more">阅读全文 →</span>
+        </a>
+        <a class="writing-card" href="articles/micro-gpt-explained.html">
+          <div class="writing-meta">2026-12-23 · 约 12 分钟</div>
+          <h3>用 10 万个参数手写一个 GPT：micro-gpt 项目解析</h3>
+          <p>纯 NumPy 手写前向/反向传播、因果掩码、权重共享、梯度校验与 92.8% exact match 的边界。</p>
+          <span class="more">阅读全文 →</span>
+        </a>
       </div>
     </section>
 

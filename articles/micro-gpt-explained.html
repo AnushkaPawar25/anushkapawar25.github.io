@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="纯 NumPy 手写微型 GPT：字符级三位数加法，2 层 4 头 d=64；前向、反向传播、Adam、gradcheck 与 92.8% exact match 到底说明了什么。">
+<title>用 10 万个参数手写一个 GPT：micro-gpt 项目解析 · 石远翔</title>
+<style>
+:root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 8% 0%,rgba(15,118,110,.08),transparent 30rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(246,243,235,.86);border-bottom:1px solid rgba(222,216,201,.85)}
+.topbar-inner{width:min(1080px,calc(100% - 40px));margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--hero);color:#f7f2e7;font-family:var(--mono);font-size:12px;font-weight:700}
+.nav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav .cta{color:#fffdf8;background:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+.nav .cta:hover{background:var(--accent);color:#fff}
+main{width:min(820px,calc(100% - 36px));margin:0 auto;padding:30px 0 60px}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.crumb:hover{color:var(--ink);text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:#0c5f57;font-family:var(--mono);font-size:10.5px}
+article h1{font-size:clamp(27px,4.5vw,40px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+article h2{font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.03em;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+article h3{font-size:18px;line-height:1.4;margin:26px 0 8px;letter-spacing:-.015em}
+article h4{font-size:16px;margin:20px 0 6px}
+article p{margin:0 0 14px;color:#2e3f37;font-size:15px}
+article strong{color:var(--ink)}
+article ul,article ol{margin:0 0 16px;padding-left:22px;color:#2e3f37;font-size:15px}
+article li{margin:0 0 6px}
+article hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+article blockquote{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--warm);border-radius:0 12px 12px 0;background:#fbf5ea}
+article blockquote p{margin:0;color:#62401f;font-size:13.5px;line-height:1.8}
+code{font-family:var(--mono);font-size:.88em;background:#f0ece2;padding:2px 5px;border-radius:5px;color:#24453a}
+pre{margin:0 0 18px;padding:15px 16px;border-radius:14px;background:#10241d;color:#d8e7de;overflow-x:auto;border:1px solid #1f3b31;box-shadow:0 10px 28px rgba(16,36,29,.08)}
+pre code{background:transparent;padding:0;border-radius:0;color:inherit;font-size:12.5px;line-height:1.75;white-space:pre}
+.table-wrap{margin:0 0 18px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:#f2eee4;color:#33453d;font-weight:750;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #ebe5d8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbf9f2}
+.footer{margin-top:42px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.back-home{display:inline-flex;margin-top:24px;padding:9px 15px;border-radius:999px;background:var(--ink);color:#f7f2e7;font-weight:700;font-size:13px}
+.back-home:hover{background:var(--accent);text-decoration:none}
+.card{display:block;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);margin-bottom:14px;color:var(--ink);box-shadow:0 8px 26px rgba(20,35,29,.035)}
+.card:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px);transition:transform .15s ease,border-color .15s ease}
+.card h2{margin:0 0 6px;font-size:21px;line-height:1.35;letter-spacing:-.025em;border:0;padding:0}
+.card p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.card .meta{margin-bottom:12px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 26px;max-width:44rem}
+@media(max-width:680px){
+  .topbar-inner{width:calc(100% - 28px)}
+  .nav a:not(.cta){display:none}
+  main{width:calc(100% - 28px);padding-top:22px}
+  article p,article ul,article ol{font-size:14.5px}
+  table{min-width:480px}
+  pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">SYX</span><span>石远翔</span></a>
+    <nav class="nav" aria-label="导航">
+      <a href="../index.html#projects">项目</a>
+      <a href="index.html">写作</a>
+      <a href="../index.html#contact">联系</a>
+      <a class="cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <a class="crumb" href="index.html">← 全部技术文章</a>
+  <div class="meta">2026-12-23 · 12 分钟阅读 <span class="tag">Transformer</span><span class="tag">反向传播</span><span class="tag">NumPy</span><span class="tag">micro-gpt</span></div>
+  <article>
+<h1>用 10 万个参数手写一个 GPT：micro-gpt 项目解析</h1>
+<p>这是 <code>micro-gpt</code> 项目的实现复盘。它没有调用 PyTorch、TensorFlow 或现成的 autograd，而是用纯 NumPy 写了一个 GPT-2 风格的微型 Transformer，自己实现前向传播和反向传播，再让模型学习固定格式的三位数加法。</p>
+<p>一句话结果：<strong>101,696 个参数，纯 CPU 训练 2000 步约 61 秒，测试集整题精确匹配 464 / 500 = 92.8%，梯度检查最大相对误差 7.85e-6。</strong></p>
+<p>这篇文章记录四件事：为什么做、模型怎么搭、反向传播怎么保证没写错，以及这个项目能说明什么、不能说明什么。</p>
+<hr>
+<h2>1. 为什么做这个项目</h2>
+<p>用大模型 API 或 Hugging Face 跑一个 demo 不难，但很容易停在“会调用”这一层。面试官如果继续问：</p>
+<ul><li>因果掩码到底掩住了哪里？</li><li>softmax、LayerNorm、GELU 的反向传播怎么推？</li><li>为什么 token embedding 和 LM head 可以共享权重？</li><li>怎么证明你手写的反向传播是对的？</li></ul>
+<p>只调过库的人往往讲不清。</p>
+<p>所以我选了一个很小的任务：<strong>字符级三位数加法</strong>。它规则简单、答案可以自动判对错，又必须处理进位，刚好能观察一个小 Transformer 是怎么从数据里学到规律的。</p>
+<p>同时给自己加了两条限制：</p>
+<ol><li>核心实现只用 NumPy，不用深度学习框架，也不用自动求导；</li><li>结果必须可复现，并且要有数值检查、单元测试和失败样例，而不是只放一张 loss 曲线。</li></ol>
+<hr>
+<h2>2. 任务和数据</h2>
+<p>每条样本格式固定为：</p>
+<pre><code class="language-text">###+###=####\n</code></pre>
+<p>例如：</p>
+<pre><code class="language-text">647+956=1603\n</code></pre>
+<ul><li>两个操作数都在 <code>[500, 999]</code>，所以和一定落在 <code>[1000, 1998]</code>，答案固定 4 位，不需要 padding。</li><li>每条样本 13 个字符；词表 13 个：<code>0-9</code>、<code>+</code>、<code>=</code>、换行。</li><li>数据由代码确定性生成：train 6000 条、val 500 条、test 500 条，三段互不重叠。</li><li>训练时输入 <code>example[:-1]</code>（12 个字符），目标 <code>example[1:]</code>（12 个字符），模型在每个位置预测下一个字符。</li><li>评测时只给前 8 个字符 <code>###+###=</code>，让模型贪心生成 4 位答案，再和真实和逐位比较。</li></ul>
+<p>这个任务的好处是：<strong>整题对错没有歧义</strong>，不需要人工标注，也不会出现“意思差不多算对”的情况。</p>
+<hr>
+<h2>3. 模型结构</h2>
+<p>模型配置：</p>
+<pre><code class="language-text">vocab_size = 13
+block_size = 12
+n_layer    = 2
+n_head     = 4
+n_embd     = 64
+参数量     = 101,696</code></pre>
+<p>整体是 GPT-2 风格的 pre-LN decoder：</p>
+<pre><code class="language-text">tokens
+  → wte[tokens] + wpe[:T]
+  → 2 × [LayerNorm → 因果多头自注意力 → 残差
+         → LayerNorm → GELU FFN → 残差]
+  → LayerNorm
+  → 与 wte 共享权重的 LM head
+  → logits (B, T, V)</code></pre>
+<p>几个具体尺寸：</p>
+<ul><li>每个注意力头 16 维（64 / 4）；</li><li>每个位置的 FFN 先把 64 维扩到 256 维，再压回 64 维；</li><li>输出层直接复用 token embedding 矩阵，所以参数量控制在 10 万左右。</li></ul>
+<p>代码结构按职责拆开：</p>
+<pre><code class="language-text">micro_gpt/
+├── tokenizer.py   # 字符 tokenizer：fit / encode / decode / save / load
+├── data.py        # 数据生成、切分、编码
+├── model.py       # GPT 前向 + 手写反向传播
+├── optim.py       # 手写 Adam + 全局梯度裁剪
+├── train.py       # 训练循环、验证 loss
+├── evaluate.py    # 贪心生成、整题 / 逐字符准确率
+├── gradcheck.py   # 中心差分数值梯度检查
+├── plot.py        # 纯 Python 生成 SVG loss 曲线
+└── cli.py         # train / eval / generate / gradcheck</code></pre>
+<hr>
+<h2>4. 反向传播手写了什么</h2>
+<p>这是项目里工作量最大的部分。前向传播只要把矩阵乘对就行，反向传播稍微漏一项，梯度就会错，而且 loss 可能还会下降，很容易误以为实现没问题。</p>
+<p>主要处理了这些模块：</p>
+<h3>因果掩码</h3>
+<p>注意力打分：</p>
+<p>\[ \text{scores} = \frac{QK^\top}{\sqrt{d}} \]</p>
+<p>算完后把上三角位置置为 <code>-1e9</code>，再过 softmax，未来位置的概率就是 0。反向传播时，被掩住的位置梯度也会被自然清零。</p>
+<p>单测里专门验证了因果性：<strong>改掉后面的 token，前面位置的 logits 必须完全不变</strong>。</p>
+<h3>softmax 反向</h3>
+<p>利用 softmax 的雅可比结构，直接写成：</p>
+<p>\[ dS = P \odot \left(dP - \sum (dP \odot P)\right) \]</p>
+<p>不需要构造逐元素的雅可比矩阵。</p>
+<h3>LayerNorm 反向</h3>
+<p>除了对输入求导，还要对 <code>gamma</code>、<code>beta</code> 求导，并在 batch 和时间维上求和。代码里缓存了 <code>x_hat</code> 和 <code>inv_std</code>，反向公式一次写清。</p>
+<h3>GELU 反向</h3>
+<p>用的是 tanh 近似形式，前向时缓存中间变量，反向按链式法则回传。FFN 的残差连接直接把梯度加到主分支。</p>
+<h3>权重共享</h3>
+<p>LM head 直接复用 <code>wte</code>：</p>
+<pre><code class="language-text">logits = h_norm @ wte.T</code></pre>
+<p>反向时，LM head 产生的梯度和 token embedding 的 <code>np.add.at</code> 梯度相加，再一起更新 <code>wte</code>。如果这里忘了累加，模型仍然能训练，但效果会明显变差，也不容易发现。</p>
+<h3>优化器</h3>
+<p>手写 Adam，学习率 <code>3e-3</code>，并做全局 L2 梯度裁剪（阈值 1.0）。训练日志记录每一步的梯度范数，方便观察训练是否稳定。</p>
+<hr>
+<h2>5. 怎么证明反向传播写对了</h2>
+<p>只看到 loss 下降不够，因为错误的梯度也可能让 loss 缓慢下降。项目用了三层验证：</p>
+<ol><li><strong>数值梯度检查</strong>：用中心差分对 60 个抽样参数检查解析梯度，最大相对误差 <strong>7.85e-6</strong>，阈值是 <code>1e-4</code>。如果 softmax、LayerNorm 或注意力反向有一项写错，误差通常会到 <code>1e-2</code> 以上。</li><li><strong>单元测试</strong>：33 个 unittest，覆盖 tokenizer、数据切分、模型形状、因果性、训练流程和 loss 曲线，核心包语句覆盖率 <strong>98%</strong>（579 条语句，11 条未覆盖）。</li><li><strong>独立评测</strong>：测试集和训练集、验证集完全不重叠，用整题 exact match 和逐字符准确率同时衡量。</li></ol>
+<hr>
+<h2>6. 训练结果</h2>
+<p>运行环境：Windows 11 / i7-13700HX / 32 GB / 纯 CPU，Python 3.13.16，NumPy 2.5.5。</p>
+<p>配置与结果（数字来自 <code>results/metrics.json</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指标</th><th style="text-align:left">结果</th></tr></thead><tbody><tr><td style="text-align:left">训练步数</td><td style="text-align:left">2000 步</td></tr><tr><td style="text-align:left">batch size</td><td style="text-align:left">64</td></tr><tr><td style="text-align:left">Adam 学习率</td><td style="text-align:left">3e-3</td></tr><tr><td style="text-align:left">随机种子</td><td style="text-align:left">42</td></tr><tr><td style="text-align:left">训练耗时</td><td style="text-align:left">61.21 秒（约 25k tokens/s）</td></tr><tr><td style="text-align:left">验证集 loss</td><td style="text-align:left">2.6454 → 0.9309</td></tr><tr><td style="text-align:left">测试集整题精确匹配</td><td style="text-align:left">464 / 500 = 92.8%</td></tr><tr><td style="text-align:left">测试集逐字符准确率</td><td style="text-align:left">98.15%</td></tr></tbody></table></div>
+<p>正确样例：</p>
+<pre><code class="language-text">✓ 866+808= 模型=1674 标准=1674
+✓ 997+928= 模型=1925 标准=1925</code></pre>
+<p>错误样例：</p>
+<pre><code class="language-text">✗ 647+956= 模型=1602 标准=1603
+✗ 735+862= 模型=1697 标准=1597
+✗ 520+953= 模型=1470 标准=1473</code></pre>
+<p>错误很集中：大多是<strong>进位传递</strong>出了问题。后两位往往是对的，但某一位进位少 1 或多 1；四位里只要错一位，整题就不算对。所以逐字符准确率 98.15% 和整题准确率 92.8% 之间有明显差距。</p>
+<p>loss 曲线和完整样例在仓库里：</p>
+<ul><li><code>results/loss_curve.svg</code></li><li><code>results/samples.txt</code></li><li><code>results/metrics.json</code></li></ul>
+<hr>
+<h2>7. 这个项目能说明什么</h2>
+<p>它不能说明我“训练了一个大模型”，也不应该往这个方向包装。它真正能说明的是：</p>
+<ul><li>我能把 Transformer 的关键组件拆开，用基础数组运算实现前向和反向，而不是只会调 API；</li><li>我知道怎么用数值梯度检查、因果性测试和覆盖率验证底层实现，而不是“跑通就算”；</li><li>我能把训练结果、失败样例和局限讲清楚，包括为什么 92.8% 会卡在进位传递上；</li><li>我能在纯 CPU、零深度学习框架依赖的条件下，把数据、训练、评测、CLI、测试和 CI 做成一个可复现的小项目。</li></ul>
+<p>如果面试只有 3 分钟，可以这样讲：</p>
+<blockquote><p>我用纯 NumPy 手写了一个 2 层 4 头的微型 GPT，在字符级三位数加法上训练。重点不是刷准确率，而是把因果多头注意力、LayerNorm、GELU 和共享权重的反向传播全部手写，再用数值梯度检查验证，最大相对误差 7.85e-6。最后测试集整题准确率 92.8%，错误主要卡在进位传递。这个项目让我对 Transformer 的内部计算和调试方法有了比较具体的理解。</p></blockquote>
+<hr>
+<h2>8. 局限和下一步</h2>
+<p>局限：</p>
+<ul><li>只做了固定格式的三位数加法，训练数据是程序生成的公式，不是自然语言，<strong>不是通用文本模型</strong>；</li><li>模型很小，仍然会错 7.2%，说明 10 万参数、2000 步还不足以稳定处理所有进位链；</li><li>没实现 dropout、学习率 warmup / 衰减、KV cache 和批量生成；</li><li>评测只用了贪心解码，没有做 pass@k 或多温度采样。</li></ul>
+<p>后续可以往这几个方向做：</p>
+<ol><li>四位或变长操作数的课程学习；</li><li>批量生成和 KV cache，对比推理速度；</li><li>用 PyTorch autograd 实现同一模型，做数值对照；</li><li>把失败样例按“进位位置”分类，看看模型在哪类题上最容易错。</li></ol>
+<hr>
+<h2>9. 复现</h2>
+<pre><code class="language-bash">git clone https://github.com/UwithCf/micro-gpt.git
+cd micro-gpt
+python -m pip install numpy
+
+python main.py train --out results   # 训练约 1 分钟，输出模型、指标和 loss 曲线
+python main.py eval                  # 测试集整题 / 逐字符评测
+python main.py generate &quot;647+956=&quot;   # 单题生成
+python main.py gradcheck             # 数值梯度检查
+python -m unittest discover -s tests # 单元测试</code></pre>
+<p>仓库地址：</p>
+<ul><li>GitHub：<a href="https://github.com/UwithCf/micro-gpt" target="_blank" rel="noopener">https://github.com/UwithCf/micro-gpt</a></li><li>Gitee：<a href="https://gitee.com/shi-yuanxiang/micro-gpt" target="_blank" rel="noopener">https://gitee.com/shi-yuanxiang/micro-gpt</a></li></ul>
+<hr>
+<h2>一句话总结</h2>
+<p><code>micro-gpt</code> 的价值不在“模型有多大”，而在于<strong>把一个小 Transformer 的训练闭环真正拆开、写出来、验证对，并且能解释清楚</strong>。</p>
+  </article>
+  <a class="back-home" href="../index.html">← 返回作品集</a>
+  <div class="footer"><span>石远翔 · 求职作品集</span><span>数字均来自公开仓库的测试与评测记录</span></div>
+</main>
+</body>
+</html>

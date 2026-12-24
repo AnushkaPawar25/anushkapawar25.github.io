@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="石远翔的技术写作：RAG 评测、真实 JD 盲标评测、手写微型 GPT。">
+<title>技术写作 · 石远翔</title>
+<style>
+:root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 8% 0%,rgba(15,118,110,.08),transparent 30rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(246,243,235,.86);border-bottom:1px solid rgba(222,216,201,.85)}
+.topbar-inner{width:min(1080px,calc(100% - 40px));margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--hero);color:#f7f2e7;font-family:var(--mono);font-size:12px;font-weight:700}
+.nav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav .cta{color:#fffdf8;background:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+.nav .cta:hover{background:var(--accent);color:#fff}
+main{width:min(820px,calc(100% - 36px));margin:0 auto;padding:30px 0 60px}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.crumb:hover{color:var(--ink);text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:#0c5f57;font-family:var(--mono);font-size:10.5px}
+article h1{font-size:clamp(27px,4.5vw,40px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+article h2{font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.03em;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+article h3{font-size:18px;line-height:1.4;margin:26px 0 8px;letter-spacing:-.015em}
+article h4{font-size:16px;margin:20px 0 6px}
+article p{margin:0 0 14px;color:#2e3f37;font-size:15px}
+article strong{color:var(--ink)}
+article ul,article ol{margin:0 0 16px;padding-left:22px;color:#2e3f37;font-size:15px}
+article li{margin:0 0 6px}
+article hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+article blockquote{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--warm);border-radius:0 12px 12px 0;background:#fbf5ea}
+article blockquote p{margin:0;color:#62401f;font-size:13.5px;line-height:1.8}
+code{font-family:var(--mono);font-size:.88em;background:#f0ece2;padding:2px 5px;border-radius:5px;color:#24453a}
+pre{margin:0 0 18px;padding:15px 16px;border-radius:14px;background:#10241d;color:#d8e7de;overflow-x:auto;border:1px solid #1f3b31;box-shadow:0 10px 28px rgba(16,36,29,.08)}
+pre code{background:transparent;padding:0;border-radius:0;color:inherit;font-size:12.5px;line-height:1.75;white-space:pre}
+.table-wrap{margin:0 0 18px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:#f2eee4;color:#33453d;font-weight:750;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #ebe5d8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbf9f2}
+.footer{margin-top:42px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.back-home{display:inline-flex;margin-top:24px;padding:9px 15px;border-radius:999px;background:var(--ink);color:#f7f2e7;font-weight:700;font-size:13px}
+.back-home:hover{background:var(--accent);text-decoration:none}
+.card{display:block;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);margin-bottom:14px;color:var(--ink);box-shadow:0 8px 26px rgba(20,35,29,.035)}
+.card:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px);transition:transform .15s ease,border-color .15s ease}
+.card h2{margin:0 0 6px;font-size:21px;line-height:1.35;letter-spacing:-.025em;border:0;padding:0}
+.card p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.card .meta{margin-bottom:12px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 26px;max-width:44rem}
+@media(max-width:680px){
+  .topbar-inner{width:calc(100% - 28px)}
+  .nav a:not(.cta){display:none}
+  main{width:calc(100% - 28px);padding-top:22px}
+  article p,article ul,article ol{font-size:14.5px}
+  table{min-width:480px}
+  pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">SYX</span><span>石远翔</span></a>
+    <nav class="nav" aria-label="导航">
+      <a href="../index.html#projects">项目</a>
+      <a href="index.html">写作</a>
+      <a href="../index.html#contact">联系</a>
+      <a class="cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <a class="crumb" href="../index.html">← 返回作品集</a>
+  <h1 style="font-size:clamp(28px,4.5vw,40px);letter-spacing:-.04em;line-height:1.25;margin:0 0 10px;">技术写作</h1>
+  <p class="intro">把项目里做过的事写清楚：评测怎么设计、数字怎么来、哪里还没验证。只写能被仓库文件复查的内容。</p>
+  <a class="card" href="rag-eval.html">
+    <div class="meta">2026-12-23 · 18 分钟阅读 <span class="tag">RAG</span><span class="tag">端侧模型</span><span class="tag">评测</span><span class="tag">回答后处理</span></div>
+    <h2>校园 RAG 实测：0.5B / 1.5B 端侧模型 vs 云端模型，45 题对比与回答后处理</h2>
+    <p>45 题对比 Qwen2.5-0.5B / 1.5B 与云端 glm-4.5-flash：关键词命中、引用有效率、延迟与 429 限流；以及后处理为什么让引用从 18 变 36，但引用有效 ≠ 答对题。</p>
+  </a>
+  <a class="card" href="jd-gap-real-jd.html">
+    <div class="meta">2026-12-24 · 17 分钟阅读 <span class="tag">信息抽取</span><span class="tag">规则系统</span><span class="tag">盲标评测</span><span class="tag">jd-gap</span></div>
+    <h2>从 10 份到 32 份真实 JD：jd-gap 盲标评测、6 类修复与 98.4% F1 是怎么来的</h2>
+    <p>四批公开真实 JD、321 项人工标注：先盲标再修解析器，保留失败记录；讲清 6 类真实 JD 边界、词典闭集口径与剩余差异。</p>
+  </a>
+  <a class="card" href="micro-gpt-explained.html">
+    <div class="meta">2026-12-23 · 12 分钟阅读 <span class="tag">Transformer</span><span class="tag">反向传播</span><span class="tag">NumPy</span><span class="tag">micro-gpt</span></div>
+    <h2>用 10 万个参数手写一个 GPT：micro-gpt 项目解析</h2>
+    <p>纯 NumPy 手写微型 GPT：字符级三位数加法，2 层 4 头 d=64；前向、反向传播、Adam、gradcheck 与 92.8% exact match 到底说明了什么。</p>
+  </a>
+  <div class="footer"><span>石远翔 · 求职作品集</span><span>GitHub：<a href="https://github.com/UwithCf" target="_blank" rel="noopener">UwithCf</a> · Gitee：<a href="https://gitee.com/shi-yuanxiang" target="_blank" rel="noopener">shi-yuanxiang</a></span></div>
+</main>
+</body>
+</html>
