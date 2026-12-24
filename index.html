@@ -568,6 +568,7 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+    .writing-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
     .writing-card {
       display: flex;
@@ -1116,6 +1117,7 @@ regressed=1  improved=1  <span class="c-amber">exit 1</span>
           <span class="more">阅读全文 →</span>
         </a>
       </div>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:13px">附带离线演示：<a href="microgpt-demo.html" style="color:var(--accent);font-weight:700">micro-gpt 三位数加法逐位概率 →</a></p>
     </section>
 
     <!-- ===== 技能 ===== -->
