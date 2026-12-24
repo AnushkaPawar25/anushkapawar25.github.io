@@ -15,7 +15,7 @@
 - `ragagent-demo.html`：rag-agent 离线演示（7 条评测任务 ReAct 轨迹回放 + 原始评测输出与边界）
 - `promptregress-demo.html`：promptregress 离线演示（baseline / candidate 报告 + diff 回归门禁）
 - `studyflash-demo.html`：study-flash 离线演示（6 张可翻面闪卡 + CSV / 原始笔记 / 边界）
-- `articles/`：4 篇中文技术文章（校园 RAG 45 题基准、32 份真实 JD 盲标评测、手写微型 GPT、SQLite 并发占位与变异测试）
+- `articles/`：5 篇中文技术文章（校园 RAG 45 题基准、32 份真实 JD 盲标评测、手写微型 GPT、SQLite 并发占位与变异测试、rag-agent 最小 ReAct 与评测边界）
 - `assets/`：4 张真实项目界面截图 + 1200×630 分享预览图
 - `robots.txt` / `sitemap.xml`：基础搜索引擎收录配置
 

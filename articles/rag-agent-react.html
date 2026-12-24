@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="纯标准库 ReAct 循环、4 个工具、真实模型 3/7→6/7 的每轮失败与修复、10 条离线鲁棒性用例，以及注入检测的边界。">
+<title>真实模型只过 6/7，但主要问题不是模型：rag-agent 的最小 ReAct 与评测边界 · 石远翔</title>
+<style>
+:root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 8% 0%,rgba(15,118,110,.08),transparent 30rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(246,243,235,.86);border-bottom:1px solid rgba(222,216,201,.85)}
+.topbar-inner{width:min(1080px,calc(100% - 40px));margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--hero);color:#f7f2e7;font-family:var(--mono);font-size:12px;font-weight:700}
+.nav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav .cta{color:#fffdf8;background:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+.nav .cta:hover{background:var(--accent);color:#fff}
+main{width:min(820px,calc(100% - 36px));margin:0 auto;padding:30px 0 60px}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.crumb:hover{color:var(--ink);text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:#0c5f57;font-family:var(--mono);font-size:10.5px}
+article h1{font-size:clamp(27px,4.5vw,40px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+article h2{font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.03em;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+article h3{font-size:18px;line-height:1.4;margin:26px 0 8px;letter-spacing:-.015em}
+article h4{font-size:16px;margin:20px 0 6px}
+article p{margin:0 0 14px;color:#2e3f37;font-size:15px}
+article strong{color:var(--ink)}
+article ul,article ol{margin:0 0 16px;padding-left:22px;color:#2e3f37;font-size:15px}
+article li{margin:0 0 6px}
+article hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+article blockquote{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--warm);border-radius:0 12px 12px 0;background:#fbf5ea}
+article blockquote p{margin:0;color:#62401f;font-size:13.5px;line-height:1.8}
+code{font-family:var(--mono);font-size:.88em;background:#f0ece2;padding:2px 5px;border-radius:5px;color:#24453a}
+pre{margin:0 0 18px;padding:15px 16px;border-radius:14px;background:#10241d;color:#d8e7de;overflow-x:auto;border:1px solid #1f3b31;box-shadow:0 10px 28px rgba(16,36,29,.08)}
+pre code{background:transparent;padding:0;border-radius:0;color:inherit;font-size:12.5px;line-height:1.75;white-space:pre}
+.table-wrap{margin:0 0 18px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:#f2eee4;color:#33453d;font-weight:750;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #ebe5d8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbf9f2}
+.footer{margin-top:42px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.back-home{display:inline-flex;margin-top:24px;padding:9px 15px;border-radius:999px;background:var(--ink);color:#f7f2e7;font-weight:700;font-size:13px}
+.back-home:hover{background:var(--accent);text-decoration:none}
+.card{display:block;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);margin-bottom:14px;color:var(--ink);box-shadow:0 8px 26px rgba(20,35,29,.035)}
+.card:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px);transition:transform .15s ease,border-color .15s ease}
+.card h2{margin:0 0 6px;font-size:21px;line-height:1.35;letter-spacing:-.025em;border:0;padding:0}
+.card p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.card .meta{margin-bottom:12px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 26px;max-width:44rem}
+@media(max-width:680px){
+  .topbar-inner{width:calc(100% - 28px)}
+  .nav a:not(.cta){display:none}
+  main{width:calc(100% - 28px);padding-top:22px}
+  article p,article ul,article ol{font-size:14.5px}
+  table{min-width:480px}
+  pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">SYX</span><span>石远翔</span></a>
+    <nav class="nav" aria-label="导航">
+      <a href="../index.html#projects">项目</a>
+      <a href="index.html">写作</a>
+      <a href="../index.html#contact">联系</a>
+      <a class="cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <a class="crumb" href="index.html">← 全部技术文章</a>
+  <div class="meta">2026-12-24 · 10 分钟阅读 <span class="tag">ReAct</span><span class="tag">Agent</span><span class="tag">评测</span><span class="tag">rag-agent</span></div>
+  <article>
+<h1>真实模型只过 6/7，但主要问题不是模型：rag-agent 的最小 ReAct 与评测边界</h1>
+<blockquote><p>项目：rag-agent（纯 Python 标准库的最小 ReAct Agent，包装 campus-rag 的检索 / 置信度 / 引用能力） 仓库：https://github.com/UwithCf/rag-agent ｜ 离线演示：https://uwithcf.github.io/ragagent-demo.html 本文数字来自 2026-12-22 至 2026-12-23 仓库 <code>docs/VALIDATION.md</code> 记录的实测，不把离线规则规划器的 7/7 说成模型能力。</p></blockquote>
+<h2>先说结论</h2>
+<ul><li>rag-agent 没有用 LangChain 之类的 Agent 框架：一个 <code>ReActAgent</code> 循环 + 固定文本协议 + 4 个工具（<code>confidence / search / citation / reset</code>），全部纯 Python 标准库。</li><li><strong>离线评测 7/7 验证的是链路</strong>：确定性规则规划器驱动真实 ReAct 循环和真实 campus-rag，证明解析、调度、门控、引用没写错，不代表模型会答题。</li><li><strong>真实模型全量评测最好 6/7（85.7%）</strong>，不是 7/7。失败大多不是“模型不会”，而是接口空内容、429、SSL 超时这些工程问题；每一次失败后都改了代码或评测口径，并保留记录。</li><li>鲁棒性 / 安全离线用例 <strong>10/10</strong>：注入拦截 2/2、故障恢复 7/7、步数边界 1/1；但注入检测是正则启发式，没做真实模型红队，不夸大。</li><li>测试 <strong>101 passed</strong>，语句 896 / 分支 198 <strong>100% 覆盖</strong>，<code>ruff check</code> 与 <code>ruff format --check</code> 全过。</li></ul>
+<h2>1. 为什么只要 4 个工具</h2>
+<p>campus-rag 已经有 BM25/LSA 混合检索、置信度评估和引用溯源，rag-agent 不重复造检索，而是把它们包装成模型可以调用的工具：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">工具</th><th style="text-align:left">作用</th><th style="text-align:left">返回</th></tr></thead><tbody><tr><td style="text-align:left"><code>confidence</code></td><td style="text-align:left">先判断资料够不够</td><td style="text-align:left">三档置信度、最高分、覆盖率、分差、原因</td></tr><tr><td style="text-align:left"><code>search</code></td><td style="text-align:left">资料充分时检索 Top K 片段</td><td style="text-align:left">带编号 <code>[1] [2] [3]</code> 的片段与得分</td></tr><tr><td style="text-align:left"><code>citation</code></td><td style="text-align:left">按编号取回原文</td><td style="text-align:left">片段原文，供回答引用</td></tr><tr><td style="text-align:left"><code>reset</code></td><td style="text-align:left">清空最近一次检索结果</td><td style="text-align:left">空</td></tr></tbody></table></div>
+<p>系统提示规定固定文本协议：</p>
+<pre><code class="language-text">Action: confidence
+Action Input: {&quot;query&quot;: &quot;补考和重修的区别&quot;}</code></pre>
+<p>工具返回以 <code>Observation:</code> 开头交回模型；模型可以继续 <code>Action</code>，或者输出 <code>Final Answer:</code> 结束。协议是纯文本，所以不依赖任何厂商的 function calling 格式，换成任意 OpenAI 兼容接口都能跑。</p>
+<p>门控策略写在系统提示里：<strong>先 <code>confidence</code>，只有“资料充分（high）”才 <code>search</code>，证据不足直接拒答</strong>。这样“图书馆几点开门”这类资料外问题不会硬编一个时间。</p>
+<h2>2. 真实模型评测：从 3/7 到 6/7，每一步改了什么</h2>
+<p>评测集 <code>eval/tasks.jsonl</code> 有 7 条任务：4 条资料内（补考重修、奖学金条件、宿舍电磁炉、请假三天），3 条资料外 / 弱证据（图书馆开门、食堂开门、图书馆开门变体）。资料内要求必须调用 <code>confidence</code> 和 <code>search</code>，回答带 <code>[数字]</code> 引用；资料外要求必须调用 <code>confidence</code> 且回答包含“资料”。</p>
+<p>真实模型的几轮全量结果：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">轮次</th><th style="text-align:left">结果</th><th style="text-align:left">主要失败原因</th><th style="text-align:left">对应改动</th></tr></thead><tbody><tr><td style="text-align:left">第 1 次</td><td style="text-align:left">3/7</td><td style="text-align:left">模型没调可选的 <code>citation</code> 被评测判失败；另有空内容</td><td style="text-align:left">评测只把 <code>confidence</code>、<code>search</code> 列为必选；<code>citation</code> 仍由单测覆盖</td></tr><tr><td style="text-align:left">第 2 次</td><td style="text-align:left">4/7</td><td style="text-align:left">思考模型把完整 <code>Action</code> 写进 <code>reasoning_content</code>，<code>content</code> 为空</td><td style="text-align:left"><code>llm.py</code>：<code>content</code> 为空时回退读非空 <code>reasoning_content</code></td></tr><tr><td style="text-align:left">第 3 次</td><td style="text-align:left">5/7</td><td style="text-align:left">回答带 <code>[2]</code>，评测硬编码要求 <code>[1]</code>；一次 HTTP 429</td><td style="text-align:left">引用检查改为正则 <code>\[\d+\]</code>；单条 <code>LLMError</code> 隔离为失败不中断整批</td></tr><tr><td style="text-align:left">第 4 次</td><td style="text-align:left"><strong>6/7</strong></td><td style="text-align:left">t7 遇到 SSL handshake timeout；单题复测通过</td><td style="text-align:left">保留记录，不宣称 7/7</td></tr></tbody></table></div>
+<p>这里有两个值得讲清楚的点。</p>
+<p><strong>第一，评测口径本身也可能错。</strong> 第 1 次把 <code>citation</code> 当成必选工具，但系统提示只说“必要时”调用。模型在 <code>search</code> 返回的摘要已经足够时直接作答，是合理行为。把评测改成只要求必有工具后，第 1 次那 3 条误判才消失。改的是评测口径，不是问题和回答要求，记录在 <code>docs/VALIDATION.md</code>。</p>
+<p><strong>第二，“模型返回空内容”不一定是模型错。</strong> GLM-4.5-flash 在思考模式下把 ReAct 文本放进了 <code>reasoning_content</code>，<code>content</code> 是空字符串。如果不看原始响应，很容易误判成网络错误或提示词问题。修法是 <code>content</code> 为空才回退读 <code>reasoning_content</code>，<code>content</code> 非空时不读它。</p>
+<h2>3. 鲁棒性与安全：10 条离线用例测什么</h2>
+<p><code>robustness_check.py</code> 用脚本化模型 + 假后端离线跑 10 条用例，不依赖网络和真实模型：</p>
+<ul><li><strong>注入拦截 2/2</strong>：<code>search</code>、<code>citation</code> 返回的检索文本里如果出现疑似指令注入行，会被替换成 <code>[已屏蔽疑似指令注入内容]</code>，并在开头加安全提示；</li><li><strong>故障恢复 7/7</strong>：非法 JSON、未知工具、空回复、非对象 JSON、坏引用编号、<code>search</code> 异常、<code>citation</code> 异常，都被转成错误 <code>Observation</code> 回给模型继续，而不是让进程崩掉；</li><li><strong>步数边界 1/1</strong>：<code>max_steps=3</code> 内没结束时 <code>stopped=&quot;max_steps&quot;</code>、<code>answer=&quot;&quot;</code>，不漏出半成品。</li></ul>
+<p>对应的真实实现是 <code>ToolRegistry.execute</code> 捕获工具异常、<code>ragagent/security.py</code> 做行级启发式过滤、<code>ReActAgent</code> 在循环里限制最大步数。</p>
+<p>边界要说清：注入检测只是正则启发式，没做真实模型红队或绕过测试；鲁棒性套件用脚本化模型，不能等同于生产级安全审计。</p>
+<h2>4. 离线演示为什么值得做</h2>
+<p>作品集里的离线演示 <code>ragagent-demo.html</code> 由 <code>build_ragagent_demo.py</code> 在单进程里导入 rag-agent，用 <code>RulePlanner</code> 跑 7 条任务，把每一步 <code>Action</code>、<code>Observation</code>、<code>Final Answer</code> 和工具覆盖校验都落成静态页面。点开就能看到：</p>
+<ul><li>资料内问题：<code>confidence → search → citation</code>，回答带 <code>[1]</code>；</li><li>资料外问题：只调 <code>confidence</code>，直接拒答；</li><li>页面顶部写明“离线规则规划器，不代表真实模型能力”，并列出真实模型最好 6/7。</li></ul>
+<p>一个踩过的坑：最早脚本用子进程调用 <code>python main.py &quot;&lt;问题&gt;&quot; --json</code>，以为会走离线规划器，结果单条问答模式默认要配模型、直接调了真实接口，每条 60 秒以上还产生费用。改成单进程导入并显式传入 <code>RulePlanner</code> 后，整个页面几秒生成，结果也确定可复现。</p>
+<h2>5. 面试里 60 秒怎么讲</h2>
+<blockquote><p>rag-agent 是我用纯标准库写的最小 ReAct Agent，把 campus-rag 的检索、置信度、引用包成 4 个工具。离线评测 7/7 验证的是解析和调度链路；真实模型全量最好 6/7，我在文档里保留了每一轮失败原因和修复：评测口径误把可选工具当必选、思考模型把内容放在 reasoning_content、引用编号写死 [1]。安全上做了注入行屏蔽和 10 条离线鲁棒性用例，但我不会说它是完整的安全方案。</p></blockquote>
+<p>可追问的点：固定文本协议怎么解析、<code>max_steps</code> 怎么防死循环、为什么单条错误隔离、注入检测的局限、离线规则规划器与真实模型的差别。</p>
+<h2>复现命令</h2>
+<pre><code class="language-bash">git clone https://github.com/UwithCf/campus-rag.git
+git clone https://github.com/UwithCf/rag-agent.git
+cd rag-agent
+python main.py --eval eval/tasks.jsonl          # 离线规则规划器：7/7，验证链路
+python robustness_check.py                      # 10/10，离线鲁棒性/安全用例
+python -m pytest -q --cov=ragagent --cov-branch --cov-fail-under=100   # 101 passed，100% 覆盖
+# 真实模型需配置 OpenAI 兼容环境变量后：
+python main.py --eval eval/tasks.jsonl --live   # 历史全量最好 6/7，不宣称 7/7</code></pre>
+<h2>边界</h2>
+<ul><li>语料来自 <code>../campus-rag/data</code> 的 2 篇示例文档 / 28 个片段，不是学校官方全部制度；</li><li>真实模型评测受网络和免费接口限流影响（429、SSL 超时），不同时间结果会波动；</li><li>注入检测是启发式；未做真实模型红队、未做多用户并发与生产部署验证；</li><li>所有数字都来自仓库 <code>docs/VALIDATION.md</code> 的对应日期记录，过时会在 README 与本文件夹同步更新。</li></ul>
+  </article>
+  <a class="back-home" href="../index.html">← 返回作品集</a>
+  <div class="footer"><span>石远翔 · 求职作品集</span><span>数字均来自公开仓库的测试与评测记录</span></div>
+</main>
+</body>
+</html>
