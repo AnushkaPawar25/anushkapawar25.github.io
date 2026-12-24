@@ -100,6 +100,7 @@
 
     .nav a:hover { color: var(--ink); text-decoration: none; }
 
+    .nav .lang { font-weight: 700; color: var(--ink); }
     .nav .nav-cta {
       color: var(--paper);
       background: var(--ink);
@@ -684,7 +685,7 @@
     @media (max-width: 700px) {
       .wrap { width: min(100% - 28px, 1080px); }
       .topbar-inner { min-height: 58px; }
-      .nav a:not(.nav-cta) { display: none; }
+      .nav a:not(.nav-cta):not(.lang) { display: none; }
       .hero { border-radius: 24px; margin-top: 16px; }
       .projects { grid-template-columns: 1fr; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -723,6 +724,7 @@
         <a href="articles/index.html">写作</a>
         <a href="#skills">技能</a>
         <a href="#contact">联系</a>
+        <a class="lang" href="en.html">EN</a>
         <a class="nav-cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
