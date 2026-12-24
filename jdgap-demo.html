@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="jd-gap 离线演示：用虚构示例简历和两份示例 JD，查看覆盖率、已匹配技能、缺失技能与学习清单。">
+  <title>jd-gap 离线演示 · 石远翔</title>
+  <link rel="canonical" href="https://uwithcf.github.io/jdgap-demo.html">
+  <style>
+    :root {
+      --bg: #f6f3eb; --paper: #fffdf8; --ink: #14231d; --muted: #5d6b64; --line: #ded8c9;
+      --accent: #0f766e; --accent-soft: #d9efea; --warm: #b45309; --warm-soft: #f8ead8;
+      --hero: #10241d; --hero-2: #17352b; --hero-text: #f7f2e7; --hero-muted: #b9c9bf;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(246,243,235,.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(222,216,201,.8); }
+    .topbar-inner { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--hero); color: var(--hero-text); font-family: var(--mono); font-size: 10px; }
+    .back { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .hero { margin-top: 22px; padding: clamp(24px, 4vw, 42px); border-radius: 26px; background: linear-gradient(145deg, var(--hero), var(--hero-2)); color: var(--hero-text); }
+    .kicker { margin: 0 0 8px; color: #8ce3c4; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(27px, 4vw, 40px); line-height: 1.18; letter-spacing: -.04em; }
+    .hero p { margin: 0; max-width: 48rem; color: var(--hero-muted); font-size: 14px; }
+    .hero code { color: #d8f3e8; font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    .honesty { margin-top: 16px; padding: 11px 14px; border-left: 3px solid #e0a15a; border-radius: 0 12px 12px 0; background: rgba(255,255,255,.07); color: #f2dcc1; font-size: 12.5px; }
+    .jd-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 14px; }
+    .jd-tab { text-align: left; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 15px 16px; font: inherit; cursor: pointer; }
+    .jd-tab:hover { border-color: var(--accent); }
+    .jd-tab.active { border-color: var(--accent); background: var(--accent-soft); }
+    .jd-tab .small { display: block; color: var(--muted); font-size: 11px; font-family: var(--mono); margin-bottom: 4px; }
+    .jd-tab strong { display: block; font-size: 15px; line-height: 1.35; }
+    .jd-tab .cov { display: inline-block; margin-top: 7px; padding: 3px 9px; border-radius: 999px; background: rgba(15,118,110,.12); color: #0c5f57; font-size: 11px; font-weight: 750; }
+    .jd-tab.active .cov { background: var(--accent); color: #fff; }
+    .panel { border: 1px solid var(--line); border-radius: 22px; background: var(--paper); padding: clamp(18px, 3vw, 28px); box-shadow: 0 8px 26px rgba(20,35,29,.035); }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .panel-head h2 { margin: 0; font-size: clamp(20px, 3vw, 27px); line-height: 1.25; letter-spacing: -.03em; }
+    .rank { padding: 3px 9px; border-radius: 999px; background: var(--hero); color: var(--hero-text); font-family: var(--mono); font-size: 11px; }
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat { padding: 10px 11px; border-radius: 13px; background: #f6f3eb; border: 1px solid #ebe4d6; }
+    .stat strong { display: block; font-size: 22px; line-height: 1.2; letter-spacing: -.03em; }
+    .stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .bar { height: 9px; border-radius: 999px; background: #ece7dc; overflow: hidden; margin-bottom: 18px; }
+    .bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #4fc3a1); }
+    h3.sec { margin: 20px 0 8px; font-size: 14px; letter-spacing: -.01em; }
+    .skill { padding: 10px 12px; border: 1px solid #e7e1d4; border-radius: 12px; background: #fff; margin-bottom: 7px; }
+    .skill-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 3px; }
+    .skill-name { font-weight: 750; font-size: 13px; color: #23382f; }
+    .meta { color: var(--muted); font-size: 11px; }
+    .w { padding: 1px 7px; border-radius: 999px; background: #f0ece2; color: #5d6b64; font-family: var(--mono); font-size: 10px; }
+    .evidence { margin: 0; color: #4a5b53; font-size: 12px; overflow-wrap: anywhere; }
+    .related { color: var(--accent); font-size: 12px; }
+    .missing { border-left: 3px solid #c2410c; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+    .chip { padding: 3px 8px; border-radius: 8px; background: #f0ece2; color: #4a5b53; font-size: 11px; }
+    .chip.bonus { background: var(--warm-soft); color: #87420b; }
+    .list { margin: 4px 0 0; padding-left: 18px; color: #40524a; font-size: 12.5px; }
+    .learning { margin-top: 16px; }
+    .learn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+    .learn-row:last-child { border-bottom: 0; }
+    .learn-num { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--hero); color: var(--hero-text); font-family: var(--mono); font-size: 10px; }
+    .learn-count { margin-left: auto; color: var(--warm); font-weight: 750; font-size: 11px; }
+    .foot { padding: 20px 0 36px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero { border-radius: 20px; margin-top: 14px; }
+      .jd-tabs { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats .stat:last-child { grid-column: span 2; }
+      .panel { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">JD</span><span>jd-gap 演示</span></a>
+      <a class="back" href="index.html">← 返回作品集</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">OFFLINE DEMO · EXPLAINABLE RULES</p>
+      <h1>jd-gap：把一份 JD 拆成可解释的差距报告</h1>
+      <p>切换两份示例 JD，查看必须技能覆盖率、已匹配技能与简历出处、缺失技能、可迁移提示和合并学习清单。纯 Python 标准库，不调用大模型。</p>
+      <div class="honesty"><strong>诚实说明：</strong>本页用的是仓库 <code>examples/</code> 里的<strong>虚构示例简历与虚构岗位</strong>，不是真实同学或真实招聘 JD；结果由当前 v0.13.1 实跑 <code>--json</code> 生成。覆盖率只衡量词典字面命中，不等于录用概率。</div>
+    </section>
+
+    <div class="jd-tabs" id="jdTabs" role="tablist" aria-label="示例 JD"></div>
+    <section class="panel" aria-live="polite">
+      <div class="panel-head"><h2 id="jdTitle"></h2><span class="rank" id="jdRank"></span></div>
+      <div class="stats" id="stats"></div>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+
+      <h3 class="sec">已匹配技能（带简历出处）</h3>
+      <div id="matched"></div>
+
+      <h3 class="sec">缺失技能与可迁移提示</h3>
+      <div id="missing"></div>
+
+      <h3 class="sec">加分项</h3>
+      <div id="bonus"></div>
+
+      <h3 class="sec">简历已有、但该 JD 未提及</h3>
+      <div class="chips" id="extra"></div>
+
+      <h3 class="sec">未归入词典的其他要求（需人工核对）</h3>
+      <ul class="list" id="others"></ul>
+    </section>
+
+    <section class="panel learning">
+      <div class="panel-head"><h2 style="font-size:19px">两份 JD 合并后的学习清单</h2><span class="rank">按缺口次数排序</span></div>
+      <p class="evidence" style="margin-bottom:10px">同一技能在多份 JD 中缺失会排前面；右侧是缺口次数与涉及 JD。</p>
+      <div id="learning"></div>
+    </section>
+    <footer class="foot">数据来源：jd-gap 公开仓库 `examples/` 虚构示例与 v0.13.1 `--json` 输出。示例不代表真实用户数据。</footer>
+  </main>
+
+  <script>
+    const DATA = {"jds": [{"rank": 1, "name": "jd_ai_application.txt", "jd_skill_count": 8, "matched_count": 6, "coverage": 0.75, "weighted_coverage": 0.8, "matched": [{"name": "RAG", "category": "大模型应用", "weight": 2, "evidence": "AI 应用：RAG 全链路（解析、切分、检索、改写、Prompt、引用校验）、BM25 / TF-IDF / LSA、置信度与拒答"}, {"name": "Prompt 工程", "category": "大模型应用", "weight": 2, "evidence": "AI 应用：RAG 全链路（解析、切分、检索、改写、Prompt、引用校验）、BM25 / TF-IDF / LSA、置信度与拒答"}, {"name": "Python", "category": "编程语言", "weight": 1, "evidence": "语言与工程：Python（以标准库为主）、Git / GitHub Actions、PowerShell"}, {"name": "单元测试", "category": "测试", "weight": 1, "evidence": "测试：unittest / pytest / coverage，GitHub Actions CI 门禁"}, {"name": "Git", "category": "工程化", "weight": 1, "evidence": "语言与工程：Python（以标准库为主）、Git / GitHub Actions、PowerShell"}, {"name": "Flask / FastAPI（至少 1 项）", "category": "组合要求", "weight": 1, "evidence": "Flask：服务化：标准库 http.server、WSGI 双入口、JSON API、Flask 小工具"}], "missing": [{"name": "LLM", "category": "大模型应用", "weight": 1, "related": ["RAG", "Prompt 工程"]}, {"name": "Linux", "category": "工程化", "weight": 1, "related": []}], "bonus": {"matched": [], "missing": ["Docker", "开源贡献", "Agent / Function Calling（任一）"]}, "extra_skills": ["CI/CD", "英语四级"], "other_requirements": ["负责检索链路优化，包括切分策略、召回排序与离线评测", "本科及以上学历，计算机、人工智能等相关专业，2027 届及以后毕业", "每周到岗 4 天以上，可实习 3 个月以上"], "title": "AI 应用开发实习生（LLM / RAG 方向）"}, {"rank": 2, "name": "jd_backend.txt", "jd_skill_count": 10, "matched_count": 4, "coverage": 0.4, "weighted_coverage": 0.4, "matched": [{"name": "单元测试", "category": "测试", "weight": 1, "evidence": "测试：unittest / pytest / coverage，GitHub Actions CI 门禁"}, {"name": "Python", "category": "编程语言", "weight": 1, "evidence": "语言与工程：Python（以标准库为主）、Git / GitHub Actions、PowerShell"}, {"name": "Git", "category": "工程化", "weight": 1, "evidence": "语言与工程：Python（以标准库为主）、Git / GitHub Actions、PowerShell"}, {"name": "Flask / FastAPI（至少 1 项）", "category": "组合要求", "weight": 1, "evidence": "Flask：服务化：标准库 http.server、WSGI 双入口、JSON API、Flask 小工具"}], "missing": [{"name": "MySQL", "category": "数据库", "weight": 1, "related": []}, {"name": "Redis", "category": "数据库", "weight": 1, "related": []}, {"name": "计算机网络", "category": "计算机基础", "weight": 1, "related": []}, {"name": "Linux", "category": "工程化", "weight": 1, "related": []}, {"name": "数据结构", "category": "算法与数学", "weight": 1, "related": []}, {"name": "算法", "category": "算法与数学", "weight": 1, "related": []}], "bonus": {"matched": [], "missing": ["Docker", "Kubernetes", "开源贡献"]}, "extra_skills": ["RAG", "Prompt 工程", "CI/CD", "英语四级"], "other_requirements": ["参与预约类业务系统的接口设计与开发", "计算机相关专业本科在读，每周可到岗 4 天"], "title": "Python 后端开发实习生"}], "learning_plan": [{"name": "Linux", "category": "工程化", "missing_in_count": 2, "jd_names": ["jd_ai_application.txt", "jd_backend.txt"], "related": []}, {"name": "LLM", "category": "大模型应用", "missing_in_count": 1, "jd_names": ["jd_ai_application.txt"], "related": ["RAG", "Prompt 工程"]}, {"name": "MySQL", "category": "数据库", "missing_in_count": 1, "jd_names": ["jd_backend.txt"], "related": []}, {"name": "Redis", "category": "数据库", "missing_in_count": 1, "jd_names": ["jd_backend.txt"], "related": []}, {"name": "数据结构", "category": "算法与数学", "missing_in_count": 1, "jd_names": ["jd_backend.txt"], "related": []}, {"name": "算法", "category": "算法与数学", "missing_in_count": 1, "jd_names": ["jd_backend.txt"], "related": []}, {"name": "计算机网络", "category": "计算机基础", "missing_in_count": 1, "jd_names": ["jd_backend.txt"], "related": []}]};
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const pct = x => `${Math.round(Number(x) * 1000) / 10}%`;
+    const tabsEl = document.getElementById('jdTabs');
+
+    function render(index) {
+      const jd = DATA.jds[index];
+      document.querySelectorAll('.jd-tab').forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+        b.setAttribute('aria-selected', i === index ? 'true' : 'false');
+      });
+      document.getElementById('jdTitle').textContent = jd.title;
+      document.getElementById('jdRank').textContent = `排名 ${jd.rank} · ${jd.name}`;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><strong>${jd.jd_skill_count}</strong><span>必须技能</span></div>
+        <div class="stat"><strong>${jd.matched_count}</strong><span>已命中</span></div>
+        <div class="stat"><strong>${jd.jd_skill_count - jd.matched_count}</strong><span>缺失</span></div>
+        <div class="stat"><strong>${pct(jd.coverage)}</strong><span>覆盖率</span></div>
+        <div class="stat"><strong>${pct(jd.weighted_coverage)}</strong><span>加权覆盖率</span></div>`;
+      document.getElementById('barFill').style.width = `${Math.min(100, Math.max(0, jd.coverage * 100))}%`;
+
+      document.getElementById('matched').innerHTML = jd.matched.map(m => `
+        <div class="skill">
+          <div class="skill-top"><span class="skill-name">${esc(m.name)}</span><span class="meta">${esc(m.category)}</span><span class="w">权重 ${esc(m.weight)}</span></div>
+          <p class="evidence">简历出处：${esc(m.evidence)}</p>
+        </div>`).join('');
+
+      document.getElementById('missing').innerHTML = jd.missing.length ? jd.missing.map(m => `
+        <div class="skill missing">
+          <div class="skill-top"><span class="skill-name">${esc(m.name)}</span><span class="meta">${esc(m.category)}</span></div>
+          ${m.related ? `<span class="related">可迁移提示：${esc(m.related)}</span>` : '<span class="meta">简历中暂无相近技能</span>'}
+        </div>`).join('') : '<p class="evidence">没有缺失的必须技能。</p>';
+
+      const bm = jd.bonus?.matched || [];
+      const bx = jd.bonus?.missing || [];
+      document.getElementById('bonus').innerHTML = `
+        <div class="chips">${bm.length ? bm.map(x => `<span class="chip">已命中：${esc(x)}</span>`).join('') : '<span class="chip">已命中：—</span>'}</div>
+        <div class="chips">${bx.length ? bx.map(x => `<span class="chip bonus">缺失：${esc(x)}</span>`).join('') : '<span class="chip">没有加分项缺口</span>'}</div>`;
+      document.getElementById('extra').innerHTML = jd.extra_skills.length ? jd.extra_skills.map(x => `<span class="chip">${esc(x)}</span>`).join('') : '<span class="chip">—</span>';
+      document.getElementById('others').innerHTML = jd.other_requirements.length ? jd.other_requirements.map(x => `<li>${esc(x)}</li>`).join('') : '<li>无</li>';
+    }
+
+    DATA.jds.forEach((jd, i) => {
+      const b = document.createElement('button');
+      b.className = 'jd-tab';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.innerHTML = `<span class="small">示例 JD 0${i + 1} · ${esc(jd.name)}</span><strong>${esc(jd.title)}</strong><span class="cov">必须技能覆盖 ${pct(jd.coverage)} · 加权 ${pct(jd.weighted_coverage)}</span>`;
+      b.addEventListener('click', () => render(i));
+      tabsEl.appendChild(b);
+    });
+    document.getElementById('learning').innerHTML = DATA.learning_plan.map((x, i) => `
+      <div class="learn-row"><span class="learn-num">${i + 1}</span><span><strong>${esc(x.name)}</strong> · ${esc(x.category)}</span>${x.related?.length ? `<span class="related">可迁移：${esc(x.related.join('、'))}</span>` : ''}<span class="learn-count">缺 ${x.missing_in_count} 份</span></div>`).join('');
+    render(0);
+  </script>
+</body>
+</html>
