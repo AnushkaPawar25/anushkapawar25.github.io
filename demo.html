@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="campus-rag 离线演示：来自 45 题评测的真实检索片段、带引用回答与置信度记录。">
+  <title>campus-rag 离线演示 · 石远翔</title>
+  <link rel="canonical" href="https://uwithcf.github.io/demo.html">
+  <style>
+    :root {
+      --bg: #f6f3eb; --paper: #fffdf8; --ink: #14231d; --muted: #5d6b64; --line: #ded8c9;
+      --accent: #0f766e; --accent-soft: #d9efea; --warm: #b45309; --warm-soft: #f8ead8;
+      --hero: #10241d; --hero-2: #17352b; --hero-text: #f7f2e7; --hero-muted: #b9c9bf;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--ink); font-family: var(--sans); line-height: 1.65;
+      background: radial-gradient(circle at 8% 0%, rgba(15,118,110,.09), transparent 30rem), var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(246,243,235,.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(222,216,201,.8); }
+    .topbar-inner { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--hero); color: var(--hero-text); font-family: var(--mono); font-size: 11px; }
+    .back { font-size: 13px; font-weight: 700; color: var(--accent); }
+    .hero { margin-top: 22px; padding: clamp(24px, 4vw, 42px); border-radius: 26px; background: linear-gradient(145deg, var(--hero), var(--hero-2)); color: var(--hero-text); }
+    .kicker { margin: 0 0 8px; color: #8ce3c4; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(27px, 4vw, 40px); line-height: 1.18; letter-spacing: -.04em; }
+    .hero p { margin: 0; max-width: 46rem; color: var(--hero-muted); font-size: 14px; }
+    .hero code { color: #d8f3e8; font-family: var(--mono); font-size: 12px; background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    .honesty { margin-top: 16px; padding: 11px 14px; border-left: 3px solid #e0a15a; border-radius: 0 12px 12px 0; background: rgba(255,255,255,.07); color: #f2dcc1; font-size: 12.5px; }
+    .demo-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; margin: 20px 0 34px; align-items: start; }
+    .q-list { display: grid; gap: 8px; }
+    .q-btn { text-align: left; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 11px 12px; font: inherit; font-size: 13px; line-height: 1.45; cursor: pointer; }
+    .q-btn:hover { border-color: var(--accent); }
+    .q-btn.active { border-color: var(--accent); background: var(--accent-soft); color: #0c5f57; font-weight: 700; }
+    .q-btn .num { display: inline-block; min-width: 20px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .q-btn.active .num { color: #0c5f57; }
+    .panel { border: 1px solid var(--line); border-radius: 20px; background: var(--paper); padding: clamp(18px, 3vw, 26px); box-shadow: 0 8px 26px rgba(20,35,29,.035); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 750; }
+    .pill.green { background: var(--accent-soft); color: #0c5f57; }
+    .pill.amber { background: var(--warm-soft); color: #87420b; }
+    .pill.plain { background: #f0ece2; color: var(--muted); }
+    .pill.red { background: #fbe8e4; color: #9f2d20; }
+    .question { margin: 0 0 10px; font-size: clamp(21px, 3vw, 27px); line-height: 1.28; letter-spacing: -.03em; }
+    .answer { margin: 0 0 14px; padding: 14px 16px; border-radius: 14px; background: #f8f6ef; color: #23362e; font-size: 15px; }
+    .cite { color: var(--accent); font-family: var(--mono); font-size: 11px; font-weight: 700; margin-left: 1px; }
+    .expanded { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .expanded code { font-family: var(--mono); background: #f0ece2; padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    .note { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--warm-soft); color: #7b3f0c; font-size: 12.5px; }
+    .sources-title { margin: 0 0 8px; font-size: 13px; }
+    .source { padding: 11px 13px; border: 1px solid #e7e1d4; border-radius: 13px; background: #fff; margin-bottom: 8px; }
+    .source-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; }
+    .source-num { width: 21px; height: 21px; border-radius: 7px; display: grid; place-items: center; background: var(--hero); color: var(--hero-text); font-family: var(--mono); font-size: 10px; font-weight: 700; }
+    .source-name { font-weight: 700; color: #253d33; }
+    .source-meta { color: var(--muted); }
+    .source-text { margin: 0; color: #40524a; font-size: 12.5px; white-space: pre-wrap; }
+    .foot { padding: 0 0 36px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .wrap { width: calc(100% - 28px); }
+      .demo-grid { grid-template-columns: 1fr; }
+      .q-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .q-btn { flex: 0 0 auto; max-width: 78vw; }
+      .hero { border-radius: 20px; margin-top: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">CR</span><span>campus-rag 演示</span></a>
+      <a class="back" href="index.html">← 返回作品集</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <p class="kicker">OFFLINE DEMO · REAL EVAL RECORDS</p>
+      <h1>campus-rag：真实评测里的 7 个问答</h1>
+      <p>左边切换问题，右边查看评测时保存的回答、引用编号和检索片段。想自己提问可在本地运行 <code>python main.py --web --hybrid</code>。</p>
+      <div class="honesty"><strong>诚实说明：</strong>本页不是实时推理。回答来自 <code>benchmarks/cloud_glm.json</code> 的 45 题评测记录；检索片段由当前 v0.14.0 复跑 <code>--hybrid --top-k 3</code> 生成。置信度和引用校验不是百分百准确，最后两条保留了低置信度与拒答样本。</div>
+    </section>
+
+    <div class="demo-grid">
+      <div class="q-list" id="qList" role="tablist" aria-label="演示问题"></div>
+      <article class="panel" aria-live="polite">
+        <div class="meta-row" id="metaRow"></div>
+        <h2 class="question" id="question"></h2>
+        <div class="answer" id="answer"></div>
+        <p class="expanded" id="expanded"></p>
+        <div id="note"></div>
+        <h3 class="sources-title">检索片段（Top 3）</h3>
+        <div id="sources"></div>
+      </article>
+    </div>
+    <footer class="foot">数据来源：campus-rag 公开仓库评测记录与检索输出。界面为静态回放，不冒充真实用户使用数据。</footer>
+  </main>
+
+  <script>
+    const DATA = [{"id": "main-01", "question": "奖学金申请需要什么条件", "answer": "申请奖学金的基本条件包括：热爱祖国，遵守校纪校规，学习成绩优良，综合素质测评排名靠前 [2]。具体评选办法以当年通知为准 [2]。", "confidence": "high", "refused": false, "citation_ok": true, "seconds": 24.599, "expanded_query": "", "sources": [{"source": "学生手册节选.txt", "index": 9, "score": 32.52, "text": "第四章 奖学金与助学金\n第九条 学校设立国家奖学金、国家励志奖学金、校级奖学金等。\n国家奖学金奖励特别优秀的全日制本专科学生，标准为每生每年10000元（自2024年起执行）。"}, {"source": "学生手册节选.txt", "index": 10, "score": 32.0, "text": "第十条 申请奖学金的基本条件包括：热爱祖国，遵守校纪校规，学习成绩优良，综合素质测评排名靠前。\n具体评选办法以当年通知为准。"}, {"source": "学生手册节选.txt", "index": 11, "score": 31.78, "text": "第十一条 家庭经济困难学生可以申请国家助学金、助学贷款和勤工助学岗位。\n申请国家助学金须提交家庭经济困难认定材料。"}]}, {"id": "main-04", "question": "补考和重修有什么区别", "answer": "补考是针对期末总评不及格学生安排的免费考试，只有一次机会[1]；补考仍不及格则需要重修，重修需要重新学习和参加考试[1]。总评成绩不及格的，应当参加补考；补考仍不及格的，应当重修[2]。", "confidence": "high", "refused": false, "citation_ok": true, "seconds": 10.094, "expanded_query": "", "sources": [{"source": "教务常见问题.txt", "index": 5, "score": 32.79, "text": "问：补考和重修有什么区别？\n答：补考是针对期末总评不及格学生安排的免费考试，只有一次机会；\n补考仍不及格则需要重修，重修需要重新学习和参加考试。"}, {"source": "学生手册节选.txt", "index": 5, "score": 32.26, "text": "第五条 课程考核成绩由平时成绩和期末考试成绩综合评定。\n总评成绩不及格的，应当参加补考；\n补考仍不及格的，应当重修。"}, {"source": "教务常见问题.txt", "index": 6, "score": 31.5, "text": "三、考试\n问：考试需要带什么证件？\n答：考试须携带学生证和身份证，按座位号入座。\n证件遗失的，应提前到学院开具证明。"}]}, {"id": "main-08", "question": "转专业什么时候申请", "answer": "转专业申请一般在大一学年结束前提出申请 [1]。", "confidence": "high", "refused": false, "citation_ok": true, "seconds": 31.768, "expanded_query": "", "sources": [{"source": "学生手册节选.txt", "index": 7, "score": 32.79, "text": "第三章 转专业与辅修\n第七条 学生在校期间可以申请转专业，具体条件和程序按照学校转专业管理办法执行。\n一般在大一学年结束前提出申请。"}, {"source": "教务常见问题.txt", "index": 7, "score": 32.26, "text": "问：四六级考试什么时候报名？\n答：全国大学英语四、六级考试一般每年组织两次，报名时间以教务处通知为准，通常在上半年和下半年各一次。"}, {"source": "学生手册节选.txt", "index": 8, "score": 31.5, "text": "第八条 学有余力的学生可以申请辅修第二专业，辅修课程成绩合格后颁发辅修证书。"}]}, {"id": "main-22", "question": "毕业学分不够怎么办", "answer": "应在毕业前完成培养方案规定的学分 [1]。学分不足的，可以申请延长学习年限或按学校规定补修课程 [1]。", "confidence": "high", "refused": false, "citation_ok": true, "seconds": 15.185, "expanded_query": "", "sources": [{"source": "教务常见问题.txt", "index": 9, "score": 32.79, "text": "问：毕业学分不够怎么办？\n答：应在毕业前完成培养方案规定的学分。\n学分不足的，可以申请延长学习年限或按学校规定补修课程。"}, {"source": "学生手册节选.txt", "index": 14, "score": 32.26, "text": "第六章 毕业与学位\n第十四条 学生在规定年限内修完培养方案规定的全部课程，成绩合格，达到毕业要求的，准予毕业，颁发毕业证书。"}, {"source": "教务常见问题.txt", "index": 2, "score": 31.5, "text": "问：选修课人数已满怎么办？\n答：可以关注退选情况，或选择其他课程。\n部分课程会在开学第一周根据教室容量适当调整名额。"}]}, {"id": "main-24", "question": "补考仍不及格怎么办", "answer": "补考仍不及格应当重修 [1]。重修需要重新学习和参加考试 [2]。", "confidence": "low", "refused": false, "citation_ok": true, "seconds": 9.591, "expanded_query": "", "sources": [{"source": "学生手册节选.txt", "index": 5, "score": 32.52, "text": "第五条 课程考核成绩由平时成绩和期末考试成绩综合评定。\n总评成绩不及格的，应当参加补考；\n补考仍不及格的，应当重修。"}, {"source": "教务常见问题.txt", "index": 5, "score": 32.52, "text": "问：补考和重修有什么区别？\n答：补考是针对期末总评不及格学生安排的免费考试，只有一次机会；\n补考仍不及格则需要重修，重修需要重新学习和参加考试。"}, {"source": "教务常见问题.txt", "index": 9, "score": 30.8, "text": "问：毕业学分不够怎么办？\n答：应在毕业前完成培养方案规定的学分。\n学分不足的，可以申请延长学习年限或按学校规定补修课程。"}]}, {"id": "main-26", "question": "请假一周以上找谁批准", "answer": "请假一周以上由学生处批准 [1]", "confidence": "high", "refused": false, "citation_ok": true, "seconds": 38.027, "expanded_query": "", "sources": [{"source": "学生手册节选.txt", "index": 3, "score": 32.79, "text": "第三条 学生请假分为病假、事假和公假。\n请假三天以内由辅导员批准；\n三天以上一周以内由学院批准；\n一周以上由学生处批准。\n请病假须附医院证明。"}, {"source": "学生手册节选.txt", "index": 2, "score": 32.26, "text": "第二条 学生应当按时参加教育教学计划规定的各项活动。\n不能按时参加的，应当事先请假并获得批准。\n未经批准缺勤的，按学校有关规定处理。"}, {"source": "教务常见问题.txt", "index": 2, "score": 31.26, "text": "问：选修课人数已满怎么办？\n答：可以关注退选情况，或选择其他课程。\n部分课程会在开学第一周根据教室容量适当调整名额。"}]}, {"id": "main-27", "question": "国家励志奖学金是什么", "answer": "根据现有资料无法确定", "confidence": "high", "refused": true, "citation_ok": false, "seconds": 19.15, "expanded_query": "", "sources": [{"source": "学生手册节选.txt", "index": 9, "score": 32.79, "text": "第四章 奖学金与助学金\n第九条 学校设立国家奖学金、国家励志奖学金、校级奖学金等。\n国家奖学金奖励特别优秀的全日制本专科学生，标准为每生每年10000元（自2024年起执行）。"}, {"source": "学生手册节选.txt", "index": 11, "score": 32.26, "text": "第十一条 家庭经济困难学生可以申请国家助学金、助学贷款和勤工助学岗位。\n申请国家助学金须提交家庭经济困难认定材料。"}, {"source": "学生手册节选.txt", "index": 10, "score": 31.75, "text": "第十条 申请奖学金的基本条件包括：热爱祖国，遵守校纪校规，学习成绩优良，综合素质测评排名靠前。\n具体评选办法以当年通知为准。"}]}];
+    const listEl = document.getElementById('qList');
+    const metaEl = document.getElementById('metaRow');
+    const qEl = document.getElementById('question');
+    const aEl = document.getElementById('answer');
+    const expEl = document.getElementById('expanded');
+    const noteEl = document.getElementById('note');
+    const srcEl = document.getElementById('sources');
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const withCites = s => esc(s).replace(/\[([0-9,\s]+)\]/g, '<sup class="cite">[$1]</sup>');
+
+    function render(index) {
+      const c = DATA[index];
+      document.querySelectorAll('.q-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+        b.setAttribute('aria-selected', i === index ? 'true' : 'false');
+      });
+      const confMap = { high: '置信度 HIGH', low: '置信度 LOW', none: '置信度 NONE' };
+      const pills = [];
+      pills.push(`<span class="pill ${c.confidence === 'high' ? 'green' : c.confidence === 'low' ? 'amber' : 'plain'}">${esc(confMap[c.confidence] || c.confidence)}</span>`);
+      if (c.refused) pills.push('<span class="pill red">本次回答：拒答</span>');
+      if (c.citation_ok) pills.push('<span class="pill green">引用校验通过</span>');
+      if (c.seconds) pills.push(`<span class="pill plain">模型用时 ${Number(c.seconds).toFixed(1)} s</span>`);
+      pills.push(`<span class="pill plain">${esc(c.id)}</span>`);
+      metaEl.innerHTML = pills.join('');
+      qEl.textContent = c.question;
+      aEl.innerHTML = withCites(c.answer || '（本次评测未生成回答）');
+      expEl.innerHTML = c.expanded_query ? `查询改写：<code>${esc(c.expanded_query)}</code>` : '';
+      if (c.refused) {
+        noteEl.innerHTML = '<p class="note"><strong>边界提示：</strong>这条记录在评测中被判定为拒答，但置信度仍为 HIGH。它说明置信度提示不是万能的，也说明为什么项目要保存失败样本、分开报告“检索命中”和“回答正确”。</p>';
+      } else if (c.confidence === 'low') {
+        noteEl.innerHTML = '<p class="note"><strong>边界提示：</strong>这条记录置信度为 LOW，虽然回答和引用看起来都合理，仍提示资料可能不充分；不能只看答案像不像，还要看检索与引用。</p>';
+      } else {
+        noteEl.innerHTML = '';
+      }
+      srcEl.innerHTML = c.sources.map((s, i) => `
+        <div class="source">
+          <div class="source-head"><span class="source-num">${i + 1}</span><span class="source-name">${esc(s.source)}</span><span class="source-meta">片段 ${esc(s.index)} · 融合得分 ${esc(s.score)}</span></div>
+          <p class="source-text">${esc(s.text)}</p>
+        </div>`).join('');
+    }
+
+    DATA.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'q-btn';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.innerHTML = `<span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(c.question)}`;
+      b.addEventListener('click', () => render(i));
+      listEl.appendChild(b);
+    });
+    render(0);
+  </script>
+</body>
+</html>

@@ -9,6 +9,7 @@
 ## 内容
 
 - `index.html` / `en.html`：中英文作品集，含 6 个项目、真实界面截图、agentest 开源贡献状态、技能矩阵与联系方式
+- `demo.html` / `demo-data.json`：campus-rag 离线演示页（7 条真实评测记录：回答、引用、置信度与 Top 3 检索片段；非实时推理）
 - `articles/`：3 篇中文技术文章（校园 RAG 45 题基准、32 份真实 JD 盲标评测、手写微型 GPT）
 - `assets/`：4 张真实项目界面截图 + 1200×630 分享预览图
 - `robots.txt` / `sitemap.xml`：基础搜索引擎收录配置
