@@ -13,6 +13,7 @@
 - `jdgap-demo.html`：jd-gap 离线演示页（虚构示例简历 + 2 份示例 JD，覆盖率、匹配证据、缺失技能与学习清单）
 - `booking-demo.html`：booking-system 离线演示页（时段预约交互模拟、条件 UPDATE 原子占位、229 单元测试 / 88 端到端 / 变异测试结果）
 - `ragagent-demo.html`：rag-agent 离线演示（7 条评测任务 ReAct 轨迹回放 + 原始评测输出与边界）
+- `promptregress-demo.html`：promptregress 离线演示（baseline / candidate 报告 + diff 回归门禁）
 - `articles/`：4 篇中文技术文章（校园 RAG 45 题基准、32 份真实 JD 盲标评测、手写微型 GPT、SQLite 并发占位与变异测试）
 - `assets/`：4 张真实项目界面截图 + 1200×630 分享预览图
 - `robots.txt` / `sitemap.xml`：基础搜索引擎收录配置
