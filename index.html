@@ -565,7 +565,7 @@
     /* ---------- 技术写作 ---------- */
     .writing-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -1098,6 +1098,12 @@ regressed=1  improved=1  <span class="c-amber">exit 1</span>
           <div class="writing-meta">2026-12-23 · 约 12 分钟</div>
           <h3>用 10 万个参数手写一个 GPT：micro-gpt 项目解析</h3>
           <p>纯 NumPy 手写前向/反向传播、因果掩码、权重共享、梯度校验与 92.8% exact match 的边界。</p>
+          <span class="more">阅读全文 →</span>
+        </a>
+        <a class="writing-card" href="articles/booking-atomic-update.html">
+          <div class="writing-meta">2026-12-24 · 约 8 分钟</div>
+          <h3>一条条件 UPDATE 防超卖：booking-system 的并发占位与变异测试</h3>
+          <p>为什么多进程下不能用应用层锁；如何用变异测试证明并发测试真的能抓到超卖。</p>
           <span class="more">阅读全文 →</span>
         </a>
       </div>

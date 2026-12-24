@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="石远翔的技术写作：RAG 评测、真实 JD 盲标评测、手写微型 GPT。">
+<meta name="description" content="石远翔的技术写作：RAG 评测、真实 JD 盲标评测、手写微型 GPT、SQLite 并发占位与变异测试。">
 <title>技术写作 · 石远翔</title>
 <style>
 :root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -97,6 +97,11 @@ tbody tr:nth-child(even){background:#fbf9f2}
     <div class="meta">2026-12-23 · 12 分钟阅读 <span class="tag">Transformer</span><span class="tag">反向传播</span><span class="tag">NumPy</span><span class="tag">micro-gpt</span></div>
     <h2>用 10 万个参数手写一个 GPT：micro-gpt 项目解析</h2>
     <p>纯 NumPy 手写微型 GPT：字符级三位数加法，2 层 4 头 d=64；前向、反向传播、Adam、gradcheck 与 92.8% exact match 到底说明了什么。</p>
+  </a>
+  <a class="card" href="booking-atomic-update.html">
+    <div class="meta">2026-12-24 · 8 分钟阅读 <span class="tag">SQLite</span><span class="tag">并发</span><span class="tag">变异测试</span><span class="tag">booking-system</span></div>
+    <h2>一条条件 UPDATE 防超卖：booking-system 的并发占位与变异测试</h2>
+    <p>把“查余量 + 占座”压进一条 SQL；为什么多进程下不能用应用层锁；如何用变异测试证明并发测试真的能抓到超卖。</p>
   </a>
   <div class="footer"><span>石远翔 · 求职作品集</span><span>GitHub：<a href="https://github.com/UwithCf" target="_blank" rel="noopener">UwithCf</a> · Gitee：<a href="https://gitee.com/shi-yuanxiang" target="_blank" rel="noopener">shi-yuanxiang</a></span></div>
 </main>

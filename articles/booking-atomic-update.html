@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="把“查余量 + 占座”压进一条 SQL；为什么多进程下不能用应用层锁；如何用变异测试证明并发测试真的能抓到超卖。">
+<title>一条条件 UPDATE 防超卖：booking-system 的并发占位与变异测试 · 石远翔</title>
+<style>
+:root{--bg:#f6f3eb;--paper:#fffdf8;--ink:#14231d;--muted:#5d6b64;--line:#ded8c9;--accent:#0f766e;--accent-soft:#d9efea;--warm:#b45309;--warm-soft:#f8ead8;--hero:#10241d;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 8% 0%,rgba(15,118,110,.08),transparent 30rem),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.85;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(246,243,235,.86);border-bottom:1px solid rgba(222,216,201,.85)}
+.topbar-inner{width:min(1080px,calc(100% - 40px));margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--hero);color:#f7f2e7;font-family:var(--mono);font-size:12px;font-weight:700}
+.nav{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{color:var(--muted)}
+.nav a:hover{color:var(--ink);text-decoration:none}
+.nav .cta{color:#fffdf8;background:var(--ink);padding:6px 12px;border-radius:999px;font-weight:700}
+.nav .cta:hover{background:var(--accent);color:#fff}
+main{width:min(820px,calc(100% - 36px));margin:0 auto;padding:30px 0 60px}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:18px}
+.crumb:hover{color:var(--ink);text-decoration:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 8px;border-radius:7px;background:var(--accent-soft);color:#0c5f57;font-family:var(--mono);font-size:10.5px}
+article h1{font-size:clamp(27px,4.5vw,40px);line-height:1.25;letter-spacing:-.04em;margin:0 0 16px}
+article h2{font-size:clamp(21px,3vw,27px);line-height:1.35;letter-spacing:-.03em;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+article h3{font-size:18px;line-height:1.4;margin:26px 0 8px;letter-spacing:-.015em}
+article h4{font-size:16px;margin:20px 0 6px}
+article p{margin:0 0 14px;color:#2e3f37;font-size:15px}
+article strong{color:var(--ink)}
+article ul,article ol{margin:0 0 16px;padding-left:22px;color:#2e3f37;font-size:15px}
+article li{margin:0 0 6px}
+article hr{border:0;border-top:1px dashed var(--line);margin:30px 0}
+article blockquote{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--warm);border-radius:0 12px 12px 0;background:#fbf5ea}
+article blockquote p{margin:0;color:#62401f;font-size:13.5px;line-height:1.8}
+code{font-family:var(--mono);font-size:.88em;background:#f0ece2;padding:2px 5px;border-radius:5px;color:#24453a}
+pre{margin:0 0 18px;padding:15px 16px;border-radius:14px;background:#10241d;color:#d8e7de;overflow-x:auto;border:1px solid #1f3b31;box-shadow:0 10px 28px rgba(16,36,29,.08)}
+pre code{background:transparent;padding:0;border-radius:0;color:inherit;font-size:12.5px;line-height:1.75;white-space:pre}
+.table-wrap{margin:0 0 18px;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th{background:#f2eee4;color:#33453d;font-weight:750;white-space:nowrap}
+th,td{padding:9px 11px;border-bottom:1px solid #ebe5d8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#fbf9f2}
+.footer{margin-top:42px;padding-top:18px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.back-home{display:inline-flex;margin-top:24px;padding:9px 15px;border-radius:999px;background:var(--ink);color:#f7f2e7;font-weight:700;font-size:13px}
+.back-home:hover{background:var(--accent);text-decoration:none}
+.card{display:block;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--paper);margin-bottom:14px;color:var(--ink);box-shadow:0 8px 26px rgba(20,35,29,.035)}
+.card:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px);transition:transform .15s ease,border-color .15s ease}
+.card h2{margin:0 0 6px;font-size:21px;line-height:1.35;letter-spacing:-.025em;border:0;padding:0}
+.card p{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.card .meta{margin-bottom:12px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 26px;max-width:44rem}
+@media(max-width:680px){
+  .topbar-inner{width:calc(100% - 28px)}
+  .nav a:not(.cta){display:none}
+  main{width:calc(100% - 28px);padding-top:22px}
+  article p,article ul,article ol{font-size:14.5px}
+  table{min-width:480px}
+  pre{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">SYX</span><span>石远翔</span></a>
+    <nav class="nav" aria-label="导航">
+      <a href="../index.html#projects">项目</a>
+      <a href="index.html">写作</a>
+      <a href="../index.html#contact">联系</a>
+      <a class="cta" href="https://github.com/UwithCf" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <a class="crumb" href="index.html">← 全部技术文章</a>
+  <div class="meta">2026-12-24 · 8 分钟阅读 <span class="tag">SQLite</span><span class="tag">并发</span><span class="tag">变异测试</span><span class="tag">booking-system</span></div>
+  <article>
+<h1>一条条件 UPDATE 防超卖：booking-system 的并发占位与变异测试</h1>
+<blockquote><p>项目：booking-system（Flask + SQLite 校园自习室 / 实验室预约系统） 仓库：https://github.com/UwithCf/booking-system ｜ 在线演示：https://UwithCf.pythonanywhere.com 本文数字来自 2026-12-24 本地复跑与仓库文件，不引用未复现的压测结论。</p></blockquote>
+<h2>先说结论</h2>
+<ul><li>预约系统超卖的根因是 <strong>check-then-act</strong>：先查余量、再改余量，两个请求可能同时通过检查。</li><li>这里的做法是把“判断有没有位置”和“占用一个名额”合并进<strong>一条带条件的原子 <code>UPDATE</code></strong>，用 <code>rowcount</code> 判断成败。</li><li>没有用应用层锁：Flask 部署在 PythonAnywhere 上是多进程，进程内的 <code>threading.Lock</code> 管不到另一个进程，唯一可靠的同步点是数据库。</li><li>用<strong>变异测试</strong>验证并发测试不是摆设：在临时副本里注入 check-then-act 缺陷并拆掉防护后，并发测试出现 <code>3 failed, 2 passed</code>，说明测试确实能抓到超卖。</li><li>边界先说清楚：这是 SQLite 单库方案，解决的是单条预约路径的并发占位，不是分布式锁，也不代表高并发生产系统。</li></ul>
+<h2>1. 超卖通常是怎么写出来的</h2>
+<p>最容易写出的“预约”逻辑长这样：</p>
+<pre><code class="language-python">if slot[&quot;booked_count&quot;] &lt; room[&quot;capacity&quot;]:      # 读到未满
+    conn.execute(
+        &quot;UPDATE slot SET booked_count = booked_count + 1 WHERE id = ?&quot;,
+        (slot_id,),
+    )</code></pre>
+<p>单线程里完全正常。但两个请求同时到达时：</p>
+<pre><code class="language-text">请求 A：读 booked_count=0 &lt; capacity=1  ✓
+请求 B：读 booked_count=0 &lt; capacity=1  ✓
+请求 A：写入 booked_count=1
+请求 B：写入 booked_count=2             ← 超卖</code></pre>
+<p>问题不在某一行代码写错，而在“检查”和“写入”是两步，中间存在竞态窗口。这就是典型的 check-then-act。</p>
+<h2>2. 一条条件 UPDATE 把两步合并</h2>
+<p>核心语句来自 <code>app/services/booking.py</code>：</p>
+<pre><code class="language-sql">UPDATE slot SET booked_count = booked_count + 1
+ WHERE id = ?
+   AND closed = 0
+   AND booked_count &lt; (SELECT capacity FROM room WHERE id = slot.room_id)</code></pre>
+<p>执行后应用层只看 <code>rowcount</code>：</p>
+<ul><li><code>rowcount == 1</code>：抢到名额；</li><li><code>rowcount == 0</code>：已满 / 已关闭 / 时段不存在，返回失败。</li></ul>
+<p>SQLite 保证单条 <code>UPDATE</code> 的原子性。两个请求同时点最后一个名额时，数据库串行执行这两条更新：第一个看到 <code>booked_count &lt; capacity</code> 成立并写入，第二个再执行时条件已经不成立，<code>rowcount == 0</code>。即使 100 个请求同时抢 1 个座位，也只有一个能拿到 <code>rowcount == 1</code>。</p>
+<p>为什么不用应用层锁？因为 PythonAnywhere 上的 Flask 是多进程部署，甚至可能多机；进程内的锁只保护本进程，另一个进程照样能同时读到“未满”。所以这里把同步点放在数据库，而不是内存。</p>
+<h2>3. 名额口径只能有一个</h2>
+<p>并发安全不只靠抢号那一条 SQL，还要求所有改名额的路径口径一致：</p>
+<ul><li><code>slot.booked_count</code> 的定义是：该时段 <code>status = &#x27;confirmed&#x27;</code> 的预约行数。</li><li>任何让预约离开 <code>confirmed</code> 的路径都必须把 <code>booked_count</code> 减回去：</li><li>取消：<code>confirmed → cancelled</code>，归还名额；</li><li>未签到超时：<code>confirmed → released</code>，归还名额；</li><li>已签到且时段结束：<code>confirmed → completed</code>，归还名额。</li><li>时段开始后不允许取消，只能走签到；签到窗口是“开始前 15 分钟 ~ 开始 + 宽限期”。如果离开 <code>confirmed</code> 却忘了减 <code>booked_count</code>，名额会被永久吞掉，系统会显示“已满”但实际没人占。</li></ul>
+<p>还有一个容易踩的时间坑：<code>day</code>、<code>period</code> 和时间戳都用本地时间，由 Python 统一写入；不在 SQL 里用 <code>datetime(&#x27;now&#x27;)</code> / <code>date(&#x27;now&#x27;)</code>，因为那是 UTC，在中国时区会和本地时间差 8 小时。</p>
+<h2>4. 怎么证明测试不是摆设</h2>
+<p>并发 bug 最怕“测试全绿但上线超卖”。这里除了常规测试，还做了一个变异测试：把项目复制到临时目录，把原子条件 <code>UPDATE</code> 换成“延迟事务 + check-then-act”，并拆掉双层防护，再跑并发测试。</p>
+<p>2026-12-24 本地复跑 <code>tools/mutation_check.py</code> 的真实输出：</p>
+<pre><code class="language-text">已注入缺陷：延迟事务 + check-then-act（双层防护均已拆除，仅临时副本）
+运行并发测试…
+测试结果: 3 failed, 2 passed in 2.87s
+
+成功：测试正确捕获了竞态缺陷，说明并发测试有效。</code></pre>
+<p>如果注入缺陷后测试仍然全绿，就说明并发测试没有真正覆盖竞态路径；现在有 3 条失败，才说明测试能抓到这个问题。</p>
+<p>同一轮复跑的基础结果：</p>
+<ul><li><code>py -3.12 -m pytest -q</code>：<strong>229 passed</strong>；</li><li><code>py -3.12 tools/e2e_check.py</code>：<strong>88 passed, 0 failed</strong>；</li><li>覆盖率：<code>app/</code> 应用代码语句与分支覆盖率 <strong>100%</strong>，CI 用 <code>--cov-fail-under=100</code> 强制守住；</li><li>CI 里另有独立变异测试 workflow（历史记录 success）。</li></ul>
+<h2>5. 这些结论不覆盖什么</h2>
+<ul><li>只验证了 SQLite 单机单库下的这条预约路径。换成 MySQL / PostgreSQL 或分库分表，要重新确认隔离级别与条件更新语义。</li><li>没有宣称高并发吞吐或生产 SLA。仓库里有 <code>tools/load_test.py</code>，但本文不引用没有现场复现的压测数字。</li><li>在线 demo 跑在 PythonAnywhere 免费额度上，可能慢、可能休眠，不能代表生产环境。</li><li>变异测试验证的是“并发测试能抓到这类缺陷”，不是形式化证明；它不能覆盖所有可能的并发问题。</li><li>目前没有真实用户量验证，不能把测试通过说成“线上一定不出问题”。</li></ul>
+<h2>6. 面试 60 秒怎么讲</h2>
+<p>“预约系统最容易出的是超卖：先查余量再扣减，两步之间有竞态。我的做法是把判断和占用合并成一条带条件的 <code>UPDATE</code>，用 <code>rowcount</code> 判断成功还是已满；因为部署是多进程，进程内锁无效，所以同步点放在 SQLite 的原子更新上。名额口径统一到 <code>booked_count</code>，取消、超时释放、完成都要归还。测试方面有 229 个单元/并发测试、88 个端到端检查、应用代码 100% 语句和分支覆盖；我还做了变异测试，把原子更新改成 check-then-act 后，并发测试出现 3 条失败，证明测试确实能抓到竞态。它的边界是单库方案，不是分布式锁。”</p>
+<h2>7. 复现命令</h2>
+<pre><code class="language-bash">cd booking-system
+py -3.12 -m pytest -q
+py -3.12 tools/e2e_check.py
+py -3.12 tools/mutation_check.py
+py -3.12 -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-fail-under=100</code></pre>
+<p>想看真实界面可以直接打开在线演示：https://UwithCf.pythonanywhere.com （学生端可注册体验，管理员账号不公开）。</p>
+  </article>
+  <a class="back-home" href="../index.html">← 返回作品集</a>
+  <div class="footer"><span>石远翔 · 求职作品集</span><span>数字均来自公开仓库的测试与评测记录</span></div>
+</main>
+</body>
+</html>

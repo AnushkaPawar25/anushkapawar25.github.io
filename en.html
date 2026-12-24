@@ -110,7 +110,7 @@
     .pr:hover { text-decoration: none; border-color: var(--accent); }
     .pr small { display: block; color: var(--muted); font-size: 11px; }
     .honesty { margin-top: 13px; padding: 11px 13px; border-left: 3px solid #b45309; border-radius: 0 12px 12px 0; background: #fbf5ea; color: #62401f; font-size: 12px; }
-    .writing { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .writing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .writing-card { display: flex; flex-direction: column; padding: 17px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
     .writing-card:hover { text-decoration: none; border-color: var(--accent); }
     .writing-card h3 { margin: 0 0 7px; font-size: 15px; line-height: 1.35; letter-spacing: -.015em; }
@@ -351,6 +351,7 @@
       <a class="writing-card" href="articles/rag-eval.html"><h3>Campus RAG benchmark: 0.5B / 1.5B on-device vs cloud, 45 questions</h3><p>Keyword hit rate, citation validity, latency and 429s; why post-processing lifts citations from 18 to 36 but validity is not correctness.</p><span class="more">Read →</span></a>
       <a class="writing-card" href="articles/jd-gap-real-jd.html"><h3>From 10 to 32 real JDs: blind benchmark and 6 classes of fixes</h3><p>Four batches, 321 annotations, blind-first protocol, preserved failure records and remaining disagreements.</p><span class="more">Read →</span></a>
       <a class="writing-card" href="articles/micro-gpt-explained.html"><h3>A GPT with ~100k parameters, written by hand</h3><p>NumPy forward/backward pass, causal mask, weight sharing, gradcheck and what 92.8% exact match actually shows.</p><span class="more">Read →</span></a>
+      <a class="writing-card" href="articles/booking-atomic-update.html"><h3>One conditional UPDATE against overselling</h3><p>Why process-level locks fail under multi-process deployment, and how mutation testing proves the concurrency test catches a real race.</p><span class="more">Read →</span></a>
     </div>
   </section>
 
