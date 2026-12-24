@@ -1,6 +1,33 @@
 # UwithCf.github.io
 
-石远翔的个人求职作品集静态站点（单文件 `index.html`，无外部依赖）。
+石远翔的个人求职作品集静态站点（手写 HTML/CSS，无外部依赖，GitHub Pages 部署）。
 
-- 在线地址：<https://UwithCf.github.io/>
-- 内容：campus-rag、jd-gap、booking-system、rag-agent、promptregress、study-flash，以及 agentest 开源贡献记录。
+- 中文主页：<https://uwithcf.github.io/>
+- 英文主页：<https://uwithcf.github.io/en.html>
+- 技术写作：<https://uwithcf.github.io/articles/>
+
+## 内容
+
+- `index.html` / `en.html`：中英文作品集，含 6 个项目、真实界面截图、agentest 开源贡献状态、技能矩阵与联系方式
+- `articles/`：3 篇中文技术文章（校园 RAG 45 题基准、32 份真实 JD 盲标评测、手写微型 GPT）
+- `assets/`：4 张真实项目界面截图 + 1200×630 分享预览图
+- `robots.txt` / `sitemap.xml`：基础搜索引擎收录配置
+
+## 精选项目
+
+| 项目 | 简介 | 可验证结果 |
+|---|---|---|
+| [campus-rag](https://github.com/UwithCf/campus-rag) | 校园知识库 RAG 问答助手 | 509 tests、核心包 100% 覆盖、45 题检索评测 |
+| [jd-gap](https://github.com/UwithCf/jd-gap) | 岗位 JD 与简历技能差距分析 | 32 份真实 JD、321 项标注、盲标 F1 98.3% |
+| [booking-system](https://github.com/UwithCf/booking-system) | Flask + SQLite 自习室预约系统 | 229 tests + 88 端到端检查、在线 demo |
+| [rag-agent](https://github.com/UwithCf/rag-agent) | 4 个工具的极简 ReAct Agent | 101 tests、100% 覆盖 |
+| [promptregress](https://github.com/UwithCf/promptregress) | 提示词回归测试与 CI 门禁 | 71 tests、100% 覆盖 |
+| [study-flash](https://github.com/UwithCf/study-flash) | Markdown 笔记转 Anki 兼容闪卡 | 51 tests、100% 覆盖 |
+
+开源贡献：[`srpadmanabhuni/agentest`](https://github.com/srpadmanabhuni/agentest) trace 级 pass/fail 测试用例，2 个 PR 已合并、2 个待合并。
+
+## 相关链接
+
+- GitHub：<https://github.com/UwithCf>
+- Gitee 镜像：<https://gitee.com/shi-yuanxiang>
+- 作品集站源码结构：`index.html` / `en.html` / `articles/` / `assets/` / `sitemap.xml` / `robots.txt`
