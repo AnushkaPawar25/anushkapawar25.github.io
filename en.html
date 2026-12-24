@@ -111,9 +111,15 @@
     .contact { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; padding: clamp(24px, 4vw, 38px); border-radius: 24px; background: var(--hero); color: var(--hero-text); }
     .contact h2 { color: var(--hero-text); }
     .contact p { margin: 9px 0 0; color: var(--hero-muted); font-size: 13.5px; max-width: 40rem; }
+    .shots { columns: 2; column-gap: 16px; }
+    .shot { break-inside: avoid; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--paper); box-shadow: 0 8px 26px rgba(20, 35, 29, .035); }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption { padding: 12px 15px 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .shot figcaption strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 13px; }
     footer { padding: 26px 0 40px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     @media (max-width: 900px) {
       .projects { grid-template-columns: 1fr; }
+      .shots { columns: 1; }
       .oss { grid-template-columns: 1fr; }
       .writing { grid-template-columns: 1fr; }
       .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -137,6 +143,7 @@
     <a class="brand" href="#top"><span class="brand-mark">SYX</span><span>Shi Yuanxiang</span></a>
     <nav class="nav" aria-label="Page navigation">
       <a href="#projects">Projects</a>
+      <a href="#screens">Screenshots</a>
       <a href="#oss">Open Source</a>
       <a href="#writing">Writing</a>
       <a href="#skills">Skills</a>
@@ -262,6 +269,31 @@
         <div class="chips"><span class="chip">51 tests</span><span class="chip">100% coverage</span><span class="chip">SM-2</span><span class="chip">Anki CSV</span></div>
         <div class="links"><a class="link-pill primary" href="https://github.com/UwithCf/study-flash" target="_blank" rel="noopener">GitHub ↗</a><a class="link-pill" href="https://gitee.com/shi-yuanxiang/study-flash" target="_blank" rel="noopener">Gitee ↗</a></div>
       </article>
+    </div>
+  </section>
+
+  <section id="screens" aria-labelledby="screens-title">
+    <div class="section-head">
+      <div><p class="kicker">Real UI</p><h2 id="screens-title">Screenshots from the repositories, not mockups</h2></div>
+      <p class="section-note">Taken from each project's <code>docs/</code> folder. Demo data and synthetic examples are labelled inside the UI.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot">
+        <img src="assets/campus-rag.jpg" alt="campus-rag search UI showing five ranked source fragments for a question about failing a course" >
+        <figcaption><strong>campus-rag · retrieval results and source fragments</strong>Asking “Can I still graduate after failing a course?” returns 5 relevant fragments with source file, fragment number and fused score.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/jd-gap.png" alt="jd-gap report UI showing coverage, matched skills, missing skills and a learning list for a sample resume and job description" >
+        <figcaption><strong>jd-gap · JD-to-resume gap report</strong>Coverage, matched skills, missing / transferable skills and a learning list generated from a sample resume and JD; the UI marks sample data as synthetic.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/booking-system.png" alt="booking-system UI showing rooms and time slots with remaining capacity" >
+        <figcaption><strong>booking-system · study-room / lab booking</strong>Time-slot availability by date, with booked slots highlighted; screenshot uses local demo data.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/study-flash.png" alt="study-flash mobile UI generating Q&A flashcards from operating-system notes" >
+        <figcaption><strong>study-flash · 390px mobile viewport</strong>Turns operating-system notes into Q&amp;A cards with front, back and source columns; exports to CSV or JSON.</figcaption>
+      </figure>
     </div>
   </section>
 

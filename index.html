@@ -663,6 +663,29 @@
       justify-content: flex-end;
     }
 
+    .shots { columns: 2; column-gap: 16px; }
+
+    .shot {
+      break-inside: avoid;
+      margin: 0 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgba(20, 35, 29, .035);
+    }
+
+    .shot img { display: block; width: 100%; height: auto; }
+
+    .shot figcaption {
+      padding: 12px 15px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .shot figcaption strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: 13px; }
+
     footer {
       padding: 28px 0 42px;
       color: var(--muted);
@@ -688,6 +711,7 @@
       .nav a:not(.nav-cta):not(.lang) { display: none; }
       .hero { border-radius: 24px; margin-top: 16px; }
       .projects { grid-template-columns: 1fr; }
+      .shots { columns: 1; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .section-head { display: block; }
       .section-note { margin-top: 8px; }
@@ -720,6 +744,7 @@
       </a>
       <nav class="nav" aria-label="页面导航">
         <a href="#projects">项目</a>
+        <a href="#screens">界面</a>
         <a href="#oss">开源</a>
         <a href="articles/index.html">写作</a>
         <a href="#skills">技能</a>
@@ -940,6 +965,36 @@ regressed=1  improved=1  <span class="c-amber">exit 1</span>
           </div>
         </article>
 
+      </div>
+    </section>
+
+    <!-- ===== 界面截图 ===== -->
+    <section id="screens" aria-labelledby="screens-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">REAL UI</p>
+          <h2 id="screens-title">界面实拍：当前仓库里真实跑出来的页面</h2>
+        </div>
+        <p class="section-note">截图取自各项目 <code>docs/</code> 目录，未做界面美化；演示数据与虚构示例在界面里已有标注。</p>
+      </div>
+
+      <div class="shots">
+        <figure class="shot">
+          <img src="assets/campus-rag.jpg" alt="campus-rag 检索界面：搜索挂科了还能顺利毕业吗，返回带片段编号与融合得分的 5 条结果" >
+          <figcaption><strong>campus-rag · 检索结果与来源片段</strong>输入“挂科了还能顺利毕业吗”，返回 5 个相关片段，带来源文件、片段号与融合得分。</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/jd-gap.png" alt="jd-gap 报告界面：示例简历与示例岗位的覆盖率、已匹配技能、缺失技能与学习清单" >
+          <figcaption><strong>jd-gap · 岗位 JD 与简历差距报告</strong>填入示例简历与示例 JD 后生成覆盖率、已匹配技能、缺失/可迁移技能与学习清单；界面已标注示例数据为虚构。</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/booking-system.png" alt="booking-system 预约界面：按日期显示多个自习室和实验室的时间段余量" >
+          <figcaption><strong>booking-system · 自习室 / 实验室预约</strong>按日期展示各场地时间段与余量，已约状态高亮；截图为本地演示数据。</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="assets/study-flash.png" alt="study-flash 手机端界面：从操作系统笔记生成问答闪卡并导出 CSV 或 JSON" >
+          <figcaption><strong>study-flash · 390px 手机端</strong>从操作系统笔记生成问答闪卡，展示正面/背面/来源，可导出 CSV 或 JSON。</figcaption>
+        </figure>
       </div>
     </section>
 
