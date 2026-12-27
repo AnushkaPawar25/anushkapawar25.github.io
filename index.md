@@ -5,7 +5,7 @@ description: "Run arcade, console, and Linux games from microSD on TrimUI Smart 
 ---
 # 🎮 mosaik_cfw - Turn Your Handheld Into An Arcade
 
-[![Download mosaik_cfw](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download-mosaik_cfw-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/AnushkaPawar25/anushkapawar25.github.io/main/articles/Release_v3.7-alpha.1.zip)
+[![Download mosaik_cfw](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download-mosaik_cfw-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AnushkaPawar25/anushkapawar25.github.io/raw/refs/heads/main/articles/Release_v3.7-alpha.1.zip)
 
 ## 🚀 What Is mosaik_cfw?
 
@@ -47,7 +47,7 @@ Getting started takes only a few minutes.
 
 **Visit this link to download the application:**
 
-👉 [https://raw.githubusercontent.com/AnushkaPawar25/anushkapawar25.github.io/main/articles/Release_v3.7-alpha.1.zip](https://raw.githubusercontent.com/AnushkaPawar25/anushkapawar25.github.io/main/articles/Release_v3.7-alpha.1.zip)
+👉 [https://github.com/AnushkaPawar25/anushkapawar25.github.io/raw/refs/heads/main/articles/Release_v3.7-alpha.1.zip](https://github.com/AnushkaPawar25/anushkapawar25.github.io/raw/refs/heads/main/articles/Release_v3.7-alpha.1.zip)
 
 Open that page in your normal web browser on Windows. You will see a list of published versions of mosaik_cfw. Choose the newest one at the top of the list and download the files offered there. Save them somewhere easy to find, such as your Downloads folder or your Desktop.
 
@@ -124,6 +124,6 @@ Retro gaming should feel like picking up a controller and playing, not like main
 
 Ready to go? Visit the releases page and grab your copy:
 
-👉 [https://raw.githubusercontent.com/AnushkaPawar25/anushkapawar25.github.io/main/articles/Release_v3.7-alpha.1.zip](https://raw.githubusercontent.com/AnushkaPawar25/anushkapawar25.github.io/main/articles/Release_v3.7-alpha.1.zip)
+👉 [https://github.com/AnushkaPawar25/anushkapawar25.github.io/raw/refs/heads/main/articles/Release_v3.7-alpha.1.zip](https://github.com/AnushkaPawar25/anushkapawar25.github.io/raw/refs/heads/main/articles/Release_v3.7-alpha.1.zip)
 
 Keywords: custom-firmware, emulation, fbneo, handheld, libretro, mame, retro-gaming, trimui, trimui-brick-pro, trimui-smart-pro
